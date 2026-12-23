@@ -421,6 +421,25 @@
       });
     }
 
+    async function loadAwcFromSheet() {
+      try {
+        setSheetStatus("Google Sheet: Loading AWC...", "#ef6c00");
+        const res = await fetch(SHEET_API_URL, { method: "GET", cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.data) && json.data.length > 0) {
+          MASTER_AWC = json.data;
+          rebuildAwcDatalist();
+          setSheetStatus("Google Sheet: Connected (" + MASTER_AWC.length + " AWC)", "#2e7d32");
+        } else {
+          setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
+        }
+      } catch (e) {
+        rebuildAwcDatalist();
+        setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
+      }
+    }
+
     rebuildAwcDatalist();
     loadAwcFromSheet();
 

@@ -585,20 +585,23 @@
     }
 
     function renderAllVouchers() {
-      const M2_DAYS = new Set([2, 4, 6, 8, 11, 13, 16, 18, 20, 23, 25, 28, 30]);
-      const M1_DAYS = new Set([1, 3, 5, 7, 10, 12, 14, 17, 19, 21, 24, 26, 29, 31]);
+      // Exact Excel VOUCHER sheet Row 41 & Row 42 day mappings (rows 9..39 => days 1..31)
+      // Row 41 (X41 / AM41): days 2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 28, 30
+      const EXCEL_ROW41_DAYS = new Set([2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 28, 30]);
+      // Row 42 (X42 / AM42): days 1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31
+      const EXCEL_ROW42_DAYS = new Set([1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31]);
 
       let fuelRows = "";
       let veg1Rows = "";
       let veg2Rows = "";
       let fuelSum = 0, veg1Sum = 0, veg2Sum = 0;
 
-      // Accumulators for Excel Row 41 (M2) and Row 42 (M1)
-      let m2_days_cnt = 0, m1_days_cnt = 0;
-      let v1_m2 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-      let v1_m1 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-      let v2_m2 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-      let v2_m1 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
+      // Accumulators for exact Excel Row 41 (X41/AM41) and Row 42 (X42/AM42)
+      let r41_days_cnt = 0, r42_days_cnt = 0;
+      let v1_r41 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
+      let v1_r42 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
+      let v2_r41 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
+      let v2_r42 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
 
       for (let d = 1; d <= 31; d++) {
         const [menu, dayName] = DAY_MENU[d];
@@ -665,6 +668,23 @@
         const v2_all = v2_mTot + v2_cTot;
         veg2Sum += v2_all;
 
+        if (EXCEL_ROW41_DAYS.has(d)) {
+          r41_days_cnt += 1;
+          v1_r41.maa += maa; v1_r41.mEgg += v1_mEgg; v1_r41.mVeg += v1_mVeg; v1_r41.mPot += v1_mPot; v1_r41.mTot += v1_mTot;
+          v1_r41.ch += child; v1_r41.cEgg += v1_cEgg; v1_r41.cVeg += v1_cVeg; v1_r41.cPot += v1_cPot; v1_r41.cBrk += v1_cBrk; v1_r41.cSat += v1_cSat; v1_r41.all += v1_all;
+
+          v2_r41.maa += maa; v2_r41.mEgg += v2_mEgg; v2_r41.mTot += v2_mTot;
+          v2_r41.ch += child; v2_r41.cEgg += v2_cEgg; v2_r41.cVeg += v2_cVeg; v2_r41.cPot += v2_cPot; v2_r41.cBrk += v2_cBrk; v2_r41.all += v2_all;
+        }
+        if (EXCEL_ROW42_DAYS.has(d)) {
+          r42_days_cnt += 1;
+          v1_r42.maa += maa; v1_r42.mEgg += v1_mEgg; v1_r42.mVeg += v1_mVeg; v1_r42.mPot += v1_mPot; v1_r42.mTot += v1_mTot;
+          v1_r42.ch += child; v1_r42.cEgg += v1_cEgg; v1_r42.cVeg += v1_cVeg; v1_r42.cPot += v1_cPot; v1_r42.cBrk += v1_cBrk; v1_r42.cSat += v1_cSat; v1_r42.all += v1_all;
+
+          v2_r42.maa += maa; v2_r42.mEgg += v2_mEgg; v2_r42.mTot += v2_mTot;
+          v2_r42.ch += child; v2_r42.cEgg += v2_cEgg; v2_r42.cVeg += v2_cVeg; v2_r42.cPot += v2_cPot; v2_r42.cBrk += v2_cBrk; v2_r42.all += v2_all;
+        }
+
         veg2Rows += `
           <tr>
             <td>${menu}<br>${dayName}</td><td>${d}</td>
@@ -672,28 +692,11 @@
             <td>${child}</td><td>${v2_cEgg.toFixed(2)}</td><td>${v2_cVeg.toFixed(2)}</td><td>${v2_cPot.toFixed(2)}</td><td>${v2_cBrk.toFixed(2)}</td><td>0.00</td><td>${v2_all.toFixed(2)}</td>
           </tr>
         `;
-
-        if (M2_DAYS.has(d)) {
-          m2_days_cnt += 1;
-          v1_m2.maa += maa; v1_m2.mEgg += v1_mEgg; v1_m2.mVeg += v1_mVeg; v1_m2.mPot += v1_mPot; v1_m2.mTot += v1_mTot;
-          v1_m2.ch += child; v1_m2.cEgg += v1_cEgg; v1_m2.cVeg += v1_cVeg; v1_m2.cPot += v1_cPot; v1_m2.cBrk += v1_cBrk; v1_m2.cSat += v1_cSat; v1_m2.all += v1_all;
-
-          v2_m2.maa += maa; v2_m2.mEgg += v2_mEgg; v2_m2.mTot += v2_mTot;
-          v2_m2.ch += child; v2_m2.cEgg += v2_cEgg; v2_m2.cVeg += v2_cVeg; v2_m2.cPot += v2_cPot; v2_m2.cBrk += v2_cBrk; v2_m2.all += v2_all;
-        }
-        if (M1_DAYS.has(d)) {
-          m1_days_cnt += 1;
-          v1_m1.maa += maa; v1_m1.mEgg += v1_mEgg; v1_m1.mVeg += v1_mVeg; v1_m1.mPot += v1_mPot; v1_m1.mTot += v1_mTot;
-          v1_m1.ch += child; v1_m1.cEgg += v1_cEgg; v1_m1.cVeg += v1_cVeg; v1_m1.cPot += v1_cPot; v1_m1.cBrk += v1_cBrk; v1_m1.cSat += v1_cSat; v1_m1.all += v1_all;
-
-          v2_m1.maa += maa; v2_m1.mEgg += v2_mEgg; v2_m1.mTot += v2_mTot;
-          v2_m1.ch += child; v2_m1.cEgg += v2_cEgg; v2_m1.cVeg += v2_cVeg; v2_m1.cPot += v2_cPot; v2_m1.cBrk += v2_cBrk; v2_m1.all += v2_all;
-        }
       }
 
       const fuelRound = Math.round(fuelSum);
-      const veg1Round = Math.round(v1_m2.all + v1_m1.all);
-      const veg2Round = Math.round(v2_m2.all + v2_m1.all);
+      const veg1Round = Math.round(v1_r41.all + v1_r42.all);
+      const veg2Round = Math.round(v2_r41.all + v2_r42.all);
 
       document.getElementById("voucherContainer").innerHTML = `
         <div class="voucher-sheet">
@@ -705,7 +708,7 @@
             </thead>
             <tbody>${fuelRows}</tbody>
             <tfoot>
-              <tr><td colspan="7" style="text-align:right;font-weight:700;">Row 40 Sum =</td><td><strong>${fuelSum.toFixed(2)}</strong></td></tr>
+              <tr><td colspan="7" style="text-align:right;font-weight:700;">Row 40 Sum (I40) =</td><td><strong>${fuelSum.toFixed(2)}</strong></td></tr>
               <tr><td colspan="7" style="text-align:right;font-weight:700;">Row 41: মোট টাকা = ROUND(I40,0)</td><td><strong>${fuelRound}</strong></td></tr>
             </tfoot>
           </table>
@@ -735,18 +738,17 @@
             </thead>
             <tbody>${veg1Rows}</tbody>
             <tfoot>
-              <tr><td colspan="13" style="text-align:right;font-weight:700;">Row 40 Sum (X40) =</td><td><strong>${veg1Sum.toFixed(2)}</strong></td></tr>
               <tr>
-                <td><strong>M2</strong></td><td>${m2_days_cnt}</td>
-                <td>${v1_m2.maa}</td><td>${v1_m2.mEgg.toFixed(2)}</td><td>${v1_m2.mVeg.toFixed(2)}</td><td>${v1_m2.mPot.toFixed(2)}</td><td>${v1_m2.mTot.toFixed(2)}</td>
-                <td>${v1_m2.ch}</td><td>${v1_m2.cEgg.toFixed(2)}</td><td>${v1_m2.cVeg.toFixed(2)}</td><td>${v1_m2.cPot.toFixed(2)}</td><td>${v1_m2.cBrk.toFixed(2)}</td><td>${v1_m2.cSat.toFixed(2)}</td><td><strong>${v1_m2.all.toFixed(2)}</strong></td>
+                <td><strong>R41</strong></td><td>${r41_days_cnt}</td>
+                <td>${v1_r41.maa}</td><td>${v1_r41.mEgg.toFixed(2)}</td><td>${v1_r41.mVeg.toFixed(2)}</td><td>${v1_r41.mPot.toFixed(2)}</td><td>${v1_r41.mTot.toFixed(2)}</td>
+                <td>${v1_r41.ch}</td><td>${v1_r41.cEgg.toFixed(2)}</td><td>${v1_r41.cVeg.toFixed(2)}</td><td>${v1_r41.cPot.toFixed(2)}</td><td>${v1_r41.cBrk.toFixed(2)}</td><td>${v1_r41.cSat.toFixed(2)}</td><td><strong>${v1_r41.all.toFixed(2)}</strong></td>
               </tr>
               <tr>
-                <td><strong>M1</strong></td><td>${m1_days_cnt}</td>
-                <td>${v1_m1.maa}</td><td>${v1_m1.mEgg.toFixed(2)}</td><td>${v1_m1.mVeg.toFixed(2)}</td><td>${v1_m1.mPot.toFixed(2)}</td><td>${v1_m1.mTot.toFixed(2)}</td>
-                <td>${v1_m1.ch}</td><td>${v1_m1.cEgg.toFixed(2)}</td><td>${v1_m1.cVeg.toFixed(2)}</td><td>${v1_m1.cPot.toFixed(2)}</td><td>${v1_m1.cBrk.toFixed(2)}</td><td>${v1_m1.cSat.toFixed(2)}</td><td><strong>${v1_m1.all.toFixed(2)}</strong></td>
+                <td><strong>R42</strong></td><td>${r42_days_cnt}</td>
+                <td>${v1_r42.maa}</td><td>${v1_r42.mEgg.toFixed(2)}</td><td>${v1_r42.mVeg.toFixed(2)}</td><td>${v1_r42.mPot.toFixed(2)}</td><td>${v1_r42.mTot.toFixed(2)}</td>
+                <td>${v1_r42.ch}</td><td>${v1_r42.cEgg.toFixed(2)}</td><td>${v1_r42.cVeg.toFixed(2)}</td><td>${v1_r42.cPot.toFixed(2)}</td><td>${v1_r42.cBrk.toFixed(2)}</td><td>${v1_r42.cSat.toFixed(2)}</td><td><strong>${v1_r42.all.toFixed(2)}</strong></td>
               </tr>
-              <tr><td colspan="13" style="text-align:right;font-weight:700;">Row 42/43: মোট টাকা = ROUND(X41+X42,0)</td><td><strong>${veg1Round}</strong></td></tr>
+              <tr><td colspan="13" style="text-align:right;font-weight:700;">মোট টাকা = ROUND(X41+X42,0)</td><td><strong>${veg1Round}</strong></td></tr>
             </tfoot>
           </table>
           <table class="v-footer-grid">
@@ -775,18 +777,17 @@
             </thead>
             <tbody>${veg2Rows}</tbody>
             <tfoot>
-              <tr><td colspan="13" style="text-align:right;font-weight:700;">Row 40 Sum (AM40) =</td><td><strong>${veg2Sum.toFixed(2)}</strong></td></tr>
               <tr>
-                <td><strong>M2</strong></td><td>${m2_days_cnt}</td>
-                <td>${v2_m2.maa}</td><td>${v2_m2.mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_m2.mTot.toFixed(2)}</td>
-                <td>${v2_m2.ch}</td><td>${v2_m2.cEgg.toFixed(2)}</td><td>${v2_m2.cVeg.toFixed(2)}</td><td>${v2_m2.cPot.toFixed(2)}</td><td>${v2_m2.cBrk.toFixed(2)}</td><td>0.00</td><td><strong>${v2_m2.all.toFixed(2)}</strong></td>
+                <td><strong>R41</strong></td><td>${r41_days_cnt}</td>
+                <td>${v2_r41.maa}</td><td>${v2_r41.mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_r41.mTot.toFixed(2)}</td>
+                <td>${v2_r41.ch}</td><td>${v2_r41.cEgg.toFixed(2)}</td><td>${v2_r41.cVeg.toFixed(2)}</td><td>${v2_r41.cPot.toFixed(2)}</td><td>${v2_r41.cBrk.toFixed(2)}</td><td>0.00</td><td><strong>${v2_r41.all.toFixed(2)}</strong></td>
               </tr>
               <tr>
-                <td><strong>M1</strong></td><td>${m1_days_cnt}</td>
-                <td>${v2_m1.maa}</td><td>${v2_m1.mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_m1.mTot.toFixed(2)}</td>
-                <td>${v2_m1.ch}</td><td>${v2_m1.cEgg.toFixed(2)}</td><td>${v2_m1.cVeg.toFixed(2)}</td><td>${v2_m1.cPot.toFixed(2)}</td><td>${v2_m1.cBrk.toFixed(2)}</td><td>0.00</td><td><strong>${v2_m1.all.toFixed(2)}</strong></td>
+                <td><strong>R42</strong></td><td>${r42_days_cnt}</td>
+                <td>${v2_r42.maa}</td><td>${v2_r42.mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_r42.mTot.toFixed(2)}</td>
+                <td>${v2_r42.ch}</td><td>${v2_r42.cEgg.toFixed(2)}</td><td>${v2_r42.cVeg.toFixed(2)}</td><td>${v2_r42.cPot.toFixed(2)}</td><td>${v2_r42.cBrk.toFixed(2)}</td><td>0.00</td><td><strong>${v2_r42.all.toFixed(2)}</strong></td>
               </tr>
-              <tr><td colspan="13" style="text-align:right;font-weight:700;">Row 42/43: মোট টাকা = ROUND(AM41+AM42,0)</td><td><strong>${veg2Round}</strong></td></tr>
+              <tr><td colspan="13" style="text-align:right;font-weight:700;">মোট টাকা = ROUND(AM41+AM42,0)</td><td><strong>${veg2Round}</strong></td></tr>
             </tfoot>
           </table>
           <table class="v-footer-grid">

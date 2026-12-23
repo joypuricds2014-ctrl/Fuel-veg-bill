@@ -410,7 +410,18 @@
     }
 
     function rebuildAwcDatalist() {
-      rebuildAwcDatalist();
+      const dl = document.getElementById("awcList");
+      if (!dl) return;
+      dl.innerHTML = "";
+      MASTER_AWC.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.code;
+        opt.textContent = item.name11;
+        dl.appendChild(opt);
+      });
+    }
+
+    rebuildAwcDatalist();
     loadAwcFromSheet();
 
     document.getElementById("awcCode").addEventListener("input", function() {

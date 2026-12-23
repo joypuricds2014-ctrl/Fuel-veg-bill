@@ -88,14 +88,19 @@
       background: #fffde7;
       border: 1.5px solid #fbc02d;
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 10px 14px;
+      margin-top: -6px;
       margin-bottom: 14px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: row;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 16px;
+      overflow-x: auto;
     }
+    .mode-question { white-space: nowrap; }
+    .mode-options { flex-wrap: nowrap !important; white-space: nowrap; }
     .mode-question {
       font-weight: 700;
       font-size: 14px;
@@ -470,16 +475,34 @@
       const al_b = (o_m2_pl * 0.23) + (p_m2_ch * 0.41) + (o_m2_pl * 1.4) + (p_m2_ch * 1.68) + (o_m2_pl * 8.5) + (p_m2_ch * 4.25);
       const am_tot = Math.round(ac_a + al_b);
 
+      // Compute exact 3 voucher grand totals matching renderAllVouchers
+      let _fuelSum = 0, _veg1Sum = 0, _veg2Sum = 0;
+      for (let d = 1; d <= 31; d++) {
+        if (LOCKED_DAYS.has(d)) continue;
+        const [menu] = DAY_MENU[d];
+        const maa = pm + lm;
+        const child = c6_3 + c3_6;
+        const isM1 = (menu === "M1");
+        _fuelSum += getFuelRate(maa + child).val;
+        const v1_m = (maa * 6.5) + (maa * (isM1 ? 0 : 0.23)) + (maa * (isM1 ? 0.84 : 1.4));
+        const v1_c = (child * (isM1 ? 6.5 : 0)) + (child * (isM1 ? 0 : 0.11)) + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + (child * (isM1 ? 1.67 : 0));
+        _veg1Sum += (v1_m + v1_c);
+        const v2_m = maa * 2;
+        const v2_c = (child * (isM1 ? 2 : 0)) + (child * (isM1 ? 0 : 0.3)) + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
+        _veg2Sum += (v2_m + v2_c);
+      }
+      const fuelGrandTotal = Math.round(_fuelSum);
+      const veg1GrandTotal = Math.round(_veg1Sum);
+      const veg2GrandTotal = Math.round(_veg2Sum);
+
       const sumEl = document.getElementById("masterCalcSummary");
       sumEl.style.display = "grid";
       sumEl.innerHTML = `
-        <div class="calc-box">Feeding Days (F)<strong>${totalDaysCount}</strong></div>
-        <div class="calc-box">Total Bens (S)<strong>${s_tot_bens}</strong></div>
-        <div class="calc-box">Fuel Rate (T)<strong>${t_fuel_rate.toFixed(2)}</strong></div>
-        <div class="calc-box">Fuel Amount (U)<strong>Rs. ${u_fuel_amt}</strong></div>
-        <div class="calc-box">Veg A (AC)<strong>Rs. ${ac_a.toFixed(2)}</strong></div>
-        <div class="calc-box">Veg B (AL)<strong>Rs. ${al_b.toFixed(2)}</strong></div>
-        <div class="calc-box">A+B Total (AM)<strong>Rs. ${am_tot}</strong></div>
+        <div class="calc-box">Feeding Days<strong>${totalDaysCount}</strong></div>
+        <div class="calc-box">Fuel Rate<strong>${t_fuel_rate.toFixed(2)}</strong></div>
+        <div class="calc-box">1st Voucher (Fuel Grand Total)<strong>Rs. ${fuelGrandTotal}</strong></div>
+        <div class="calc-box">2nd Voucher (Veg-1 Grand Total)<strong>Rs. ${veg1GrandTotal}</strong></div>
+        <div class="calc-box">3rd Voucher (Veg-2 Grand Total)<strong>Rs. ${veg2GrandTotal}</strong></div>
       `;
 
       dailyState = {};
@@ -501,6 +524,29 @@
       dailyState[day][key] = num;
       renderAllVouchers();
       applyEditMode();
+      let fSum = 0, v1Sum = 0, v2Sum = 0;
+      for (let d = 1; d <= 31; d++) {
+        if (LOCKED_DAYS.has(d)) continue;
+        const [menu] = DAY_MENU[d];
+        const st = dailyState[d];
+        const maa = st.pm + st.lm;
+        const child = st.c6_3 + st.c3_6;
+        const isM1 = (menu === "M1");
+        fSum += getFuelRate(maa + child).val;
+        v1Sum += (maa * 6.5) + (maa * (isM1 ? 0 : 0.23)) + (maa * (isM1 ? 0.84 : 1.4))
+               + (child * (isM1 ? 6.5 : 0)) + (child * (isM1 ? 0 : 0.11)) + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + (child * (isM1 ? 1.67 : 0));
+        v2Sum += (maa * 2)
+               + (child * (isM1 ? 2 : 0)) + (child * (isM1 ? 0 : 0.3)) + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
+      }
+      const sumEl = document.getElementById("masterCalcSummary");
+      if (sumEl && sumEl.style.display !== "none") {
+        const boxes = sumEl.querySelectorAll(".calc-box strong");
+        if (boxes.length >= 5) {
+          boxes[2].textContent = "Rs. " + Math.round(fSum);
+          boxes[3].textContent = "Rs. " + Math.round(v1Sum);
+          boxes[4].textContent = "Rs. " + Math.round(v2Sum);
+        }
+      }
     }
 
     function applyEditMode() {

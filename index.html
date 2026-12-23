@@ -261,18 +261,49 @@
 
     @page {
       size: A4 portrait;
-      margin: 7mm;
+      margin: 6mm;
     }
     @media print {
-      body { background: #fff; padding: 0; }
+      html, body {
+        width: 210mm;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       .no-print { display: none !important; }
       .voucher-sheet {
+        width: 100% !important;
+        height: 282mm;
+        max-height: 282mm;
+        overflow: hidden;
         border: 1px solid #000;
         box-shadow: none;
-        margin: 0;
-        padding: 4px;
+        margin: 0 !important;
+        padding: 4mm 4mm !important;
         page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
+      .voucher-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .v-header h2 { font-size: 13.5px; }
+      .v-header h3 { font-size: 11.5px; }
+      .v-meta { font-size: 9.5px; margin-bottom: 3px; }
+      .v-meta td { padding: 2px 4px; }
+      .v-table { font-size: 8.6px; line-height: 1.15; }
+      .v-table th, .v-table td { padding: 1.5px 1.5px; }
+      .day-input { font-size: 8.6px; width: 32px; padding: 0; border: none; background: transparent; color: #000; }
+      .v-footer-grid { font-size: 9.5px; margin-top: 6px; line-height: 1.3; }
+      .sig-line { margin-top: 18px; }
     }
   </style>
 </head>
@@ -390,7 +421,7 @@
       31: ["M2", "বৃহঃ"]
     };
 
-    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwrCgp8WCF7w1RWzQyDsnveG18IF7A36ATlm89z-QUKKjGPf6FIV_VQuQSVHaI0YA14/exec";
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzg5msj474FSYmhyxYGCtARBUxYRMVEg1nD9d1AZ3WZzrIGEcRp20oIjiCM3kDZWQBu/exec";
     let MASTER_AWC = [...AWC_DATA];
     let lastBillPayload = null;
 
@@ -583,24 +614,72 @@
       saveCurrentBillToSheet(false);
     }
 
+    function buildFullBillPayload() {
+      if (!lastBillPayload) return null;
+      const dailyRows = [];
+      let fuelSum = 0, veg1Sum = 0, veg2Sum = 0;
+      for (let d = 1; d <= 31; d++) {
+        const [menu, dayName] = DAY_MENU[d];
+        if (LOCKED_DAYS.has(d)) {
+          dailyRows.push({
+            day: d, menu, dayName, holiday: HOLIDAY_LABELS[d],
+            pm: 0, lm: 0, c6_3: 0, c3_6: 0, total: 0,
+            fuelRate: 0, fuelAmt: 0, veg1Amt: 0, veg2Amt: 0
+          });
+          continue;
+        }
+        const st = dailyState[d] || { pm: 0, lm: 0, c6_3: 0, c3_6: 0 };
+        const maa = st.pm + st.lm;
+        const child = st.c6_3 + st.c3_6;
+        const total = maa + child;
+        const rate = getFuelRate(total).val;
+        const isM1 = (menu === "M1");
+        const v1 = (maa * 6.5) + (maa * (isM1 ? 0 : 0.23)) + (maa * (isM1 ? 0.84 : 1.4))
+                 + (child * (isM1 ? 6.5 : 0)) + (child * (isM1 ? 0 : 0.11)) + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + (child * (isM1 ? 1.67 : 0));
+        const v2 = (maa * 2)
+                 + (child * (isM1 ? 2 : 0)) + (child * (isM1 ? 0 : 0.3)) + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
+        fuelSum += rate;
+        veg1Sum += v1;
+        veg2Sum += v2;
+        dailyRows.push({
+          day: d, menu, dayName, holiday: "",
+          pm: st.pm, lm: st.lm, c6_3: st.c6_3, c3_6: st.c3_6, total,
+          fuelRate: rate, fuelAmt: Number(rate.toFixed(2)),
+          veg1Amt: Number(v1.toFixed(2)), veg2Amt: Number(v2.toFixed(2))
+        });
+      }
+      return {
+        action: "save_bill",
+        month: "DECEMBER - 2026",
+        timestamp: new Date().toISOString(),
+        ...lastBillPayload,
+        fuelTotal: Math.round(fuelSum),
+        veg1Total: Math.round(veg1Sum),
+        veg2Total: Math.round(veg2Sum),
+        dailyRows
+      };
+    }
+
     async function saveCurrentBillToSheet(showAlert = true) {
-      if (!lastBillPayload) {
+      const payload = buildFullBillPayload();
+      if (!payload) {
         if (showAlert) alert("আগে Submit & Generate 3 Vouchers চাপুন।");
         return;
       }
       try {
         setSheetStatus("Google Sheet: Saving...", "#ef6c00");
+        // Send as text/plain to avoid CORS preflight with Google Apps Script
         await fetch(SHEET_API_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(lastBillPayload)
+          body: JSON.stringify(payload)
         });
-        setSheetStatus("Google Sheet: Saved (" + lastBillPayload.code + ")", "#2e7d32");
-        if (showAlert) alert("Google Sheet-এ ডেটা পাঠানো হয়েছে।");
+        setSheetStatus("Google Sheet: Saved & AWC_" + payload.code + " Updated", "#2e7d32");
+        if (showAlert) alert("Google Sheet-এ ডেটা এবং AWC_" + payload.code + " individual sheet সেভের রিকোয়েস্ট পাঠানো হয়েছে।");
       } catch (e) {
         setSheetStatus("Google Sheet: Save Failed", "#c62828");
-        if (showAlert) alert("Google Sheet-এ সেভ করা যায়নি।");
+        if (showAlert) alert("Google Sheet-এ সেভ করা যায়নি: " + e.message);
       }
     }
 

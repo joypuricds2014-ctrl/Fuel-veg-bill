@@ -671,7 +671,7 @@ function loadAwcJsonp(timeoutMs = 5000) {
       cleanup();
       resolve(json);
     };
-    const sep = SHEET_API_URL.includes("?") ? "&" : "?";
+    const sep = SHEET_API_URL.includes("https://script.google.com/macros/s/AKfycbyLdida9f55ebuDH-KXBDm3sCtBT2bFfGLDf5C70ellHFtw2dEVX7tFKlwoHOkTrAz8/exec") ? "&" : "?";
     script.src = SHEET_API_URL + sep + "callback=" + encodeURIComponent(cbName) + "&t=" + Date.now();
     script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
     document.body.appendChild(script);

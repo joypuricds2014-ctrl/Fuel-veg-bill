@@ -92,15 +92,20 @@
       margin-top: -6px;
       margin-bottom: 14px;
       display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      overflow-x: auto;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 8px;
     }
-    .mode-question { white-space: nowrap; }
-    .mode-options { flex-wrap: nowrap !important; white-space: nowrap; }
+    .mode-question { white-space: normal; }
+    .mode-options {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap !important;
+      align-items: flex-start;
+      gap: 6px;
+      white-space: nowrap;
+    }
     .mode-question {
       font-weight: 700;
       font-size: 14px;

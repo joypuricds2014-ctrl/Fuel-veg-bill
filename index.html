@@ -1,1036 +1,607 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fuel &amp; Vegetables bill</title>
-  <style>
-    :root {
-      --blue-head: #1565c0;
-      --light-green-bg: #e8f5e9;
-      --green-filled: #c8e6c9;
-      --border: #90a4ae;
-      --text: #1b262c;
-    }
-    * { box-sizing: border-box; font-family: "Segoe UI", "Noto Sans Bengali", Arial, sans-serif; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOYPUR ICDS PROJECT - Fuel & Vegetable Vouchers</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: Arial, "Sonar Bangla", "Noto Sans Bengali", sans-serif;
+    margin: 0;
+    padding: 12px;
+    background: #f1f5f9;
+    color: #000;
+  }
+  .control-panel {
+    max-width: 1100px;
+    margin: 0 auto 16px auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .control-panel h2 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: #1e293b;
+  }
+  .grid-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 3px;
+    color: #334155;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-primary { background: #1d4ed8; color: #fff; }
+  .btn-success { background: #15803d; color: #fff; }
+  .status-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: bold;
+  }
+
+  /* Voucher Page */
+  .voucher-page {
+    background: #fff;
+    width: 210mm;
+    min-height: 280mm;
+    margin: 0 auto 18px auto;
+    padding: 4mm 5mm;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    page-break-after: always;
+  }
+  .voucher-page:last-child {
+    page-break-after: auto;
+  }
+  table.vtable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 9px;
+  }
+  table.vtable th, table.vtable td {
+    border: 1px solid #000;
+    padding: 2px 2px;
+    text-align: center;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+  .hdr-title {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 20pt;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    border: none !important;
+    padding: 2px 0 !important;
+  }
+  .hdr-sub {
+    font-family: "Bell MT", Georgia, serif;
+    font-size: 16pt;
+    font-weight: bold;
+    border: none !important;
+    padding: 1px 0 !important;
+  }
+  .hdr-bn {
+    font-family: "Sonar Bangla", "Noto Sans Bengali", sans-serif;
+    font-size: 12pt;
+    font-weight: bold;
+    border: none !important;
+    padding: 2px 0 !important;
+  }
+  .hdr-gp {
+    font-size: 10pt;
+    font-weight: bold;
+    border: none !important;
+    padding: 2px 0 4px 0 !important;
+  }
+  .meta-cell {
+    border: none !important;
+    font-size: 9pt;
+    font-weight: bold;
+    text-align: left !important;
+    padding: 2px 3px !important;
+  }
+  .meta-cell.center { text-align: center !important; }
+  .meta-cell.right { text-align: right !important; }
+  .col-hdr th {
+    font-size: 8.5px;
+    font-weight: bold;
+    background: #f8fafc;
+    line-height: 1.15;
+    padding: 3px 2px;
+  }
+  .veg-table {
+    font-size: 7.8px;
+  }
+  .veg-table .col-hdr th {
+    font-size: 7.3px;
+  }
+  .locked-row {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .total-row td {
+    font-weight: bold;
+    background: #f8fafc;
+  }
+  .no-border {
+    border: none !important;
+  }
+  .footer-text {
+    font-size: 8.5px;
+    border: none !important;
+    text-align: left !important;
+    padding: 2px 3px !important;
+  }
+  .footer-text.right {
+    text-align: right !important;
+  }
+  .sig-row td {
+    border: none !important;
+    font-weight: bold;
+    font-size: 9px;
+    padding-top: 22px !important;
+  }
+  .rate-note td {
+    border: none !important;
+    font-size: 7.8px;
+    text-align: left !important;
+    padding: 1px 2px !important;
+  }
+  @media print {
     body {
+      background: #fff;
+      padding: 0;
+    }
+    .control-panel {
+      display: none !important;
+    }
+    .voucher-page {
+      width: 100%;
+      min-height: auto;
       margin: 0;
-      padding: 16px;
-      background: var(--light-green-bg);
-      color: var(--text);
-    }
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-    .page-title {
-      text-align: center;
-      color: var(--blue-head);
-      font-size: 28px;
-      font-weight: 800;
-      margin: 4px 0 14px;
-      letter-spacing: 0.4px;
-    }
-    .card {
-      background: #ffffff;
-      border: 1px solid #b0bec5;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    }
-    .grid-auto {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #263238;
-      margin-bottom: 4px;
-    }
-    input, select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 14px;
-      background: #f5f5f5;
-      color: #111;
-    }
-    input[readonly] {
-      background: #eceff1;
-      cursor: not-allowed;
-      font-weight: 600;
-    }
-    .input-editable {
-      background: #ffffff !important;
-      cursor: text !important;
-      border: 1.5px solid #455a64;
-    }
-    .input-filled {
-      background: var(--green-filled) !important;
-      border-color: #2e7d32 !important;
-      font-weight: 700;
-    }
-    .row-gl {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    @media (max-width: 780px) {
-      .row-gl { grid-template-columns: repeat(2, 1fr); }
-    }
-    .mode-bar {
-      background: #fffde7;
-      border: 1.5px solid #fbc02d;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-top: -6px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 8px;
-    }
-    .mode-question { white-space: normal; }
-    .mode-options {
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap !important;
-      align-items: flex-start;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .mode-question {
-      font-weight: 700;
-      font-size: 14px;
-      color: #37474f;
-    }
-    .mode-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-    }
-    .mode-options label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .mode-options input[type="radio"] {
-      width: auto;
-      cursor: pointer;
-    }
-    .btn-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      align-items: center;
-    }
-    button {
+      padding: 2mm;
       border: none;
-      border-radius: 6px;
-      padding: 9px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+      box-shadow: none;
     }
-    .btn-primary { background: var(--blue-head); color: #fff; }
-    .btn-success { background: #2e7d32; color: #fff; }
-    .btn-secondary { background: #455a64; color: #fff; }
-    .warn {
-      color: #c62828;
-      font-size: 13px;
-      font-weight: 700;
-      margin-top: 8px;
-      display: none;
+    .locked-row {
+      background: #f1f5f9 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    .calc-summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed #b0bec5;
-      font-size: 12px;
-    }
-    .calc-box {
-      background: #f1f8e9;
-      border: 1px solid #aed581;
-      border-radius: 6px;
-      padding: 6px 8px;
-      text-align: center;
-    }
-    .calc-box strong { display: block; font-size: 14px; color: #1b5e20; }
-
-    /* Printable A4 Vertical Voucher Styling (NO COLOR inside voucher) */
-    .voucher-sheet {
-      background: #ffffff;
-      color: #000000;
-      border: 1px solid #000;
-      padding: 10px 12px;
-      margin-bottom: 18px;
-      page-break-after: always;
-    }
-    .voucher-sheet:last-child {
-      page-break-after: auto;
-    }
-    .v-header {
-      text-align: center;
-      line-height: 1.25;
-      margin-bottom: 6px;
-    }
-    .v-header h2 { margin: 0; font-size: 15px; }
-    .v-header h3 { margin: 1px 0; font-size: 13px; }
-    .v-header p { margin: 1px 0; font-size: 12px; font-weight: 700; }
-    .v-meta {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 5px;
-      font-size: 11px;
-    }
-    .v-meta td {
-      border: 1px solid #000;
-      padding: 3px 5px;
-      background: #fff;
-    }
-    .v-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
-      text-align: center;
-    }
-    .v-table th, .v-table td {
-      border: 1px solid #000;
-      padding: 2px 2px;
-      background: #fff;
-      color: #000;
-    }
-    .v-table th {
-      font-weight: 700;
-    }
-    .day-input {
-      width: 42px;
-      padding: 1px 2px;
-      border: 1px solid #777;
-      text-align: center;
-      font-size: 10px;
-      background: #fff;
-      border-radius: 2px;
-    }
-    .day-input:disabled {
-      border: none;
-      background: transparent;
-      color: #000;
-      font-weight: 600;
-    }
-    .sunday-row td {
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-    .v-footer-grid {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 10.5px;
-      line-height: 1.45;
-    }
-    .v-footer-grid td {
-      border: none;
-      vertical-align: top;
-      padding: 4px 6px;
-      background: #fff;
-      color: #000;
-    }
-    .v-footer-left {
-      width: 52%;
-      text-align: left;
-    }
-    .v-footer-right {
-      width: 48%;
-      text-align: right;
-    }
-    .sig-line {
-      margin-top: 24px;
-      font-weight: 700;
-    }
-
-    @page {
-      size: A4 portrait;
-      margin: 6mm;
-    }
-    @media print {
-      html, body {
-        width: 210mm;
-        background: #fff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .container {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .no-print { display: none !important; }
-      .voucher-sheet {
-        width: 100% !important;
-        height: 282mm;
-        max-height: 282mm;
-        overflow: hidden;
-        border: 1px solid #000;
-        box-shadow: none;
-        margin: 0 !important;
-        padding: 4mm 4mm !important;
-        page-break-after: always;
-        break-after: page;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .voucher-sheet:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-      .v-header h2 { font-size: 13.5px; }
-      .v-header h3 { font-size: 11.5px; }
-      .v-meta { font-size: 9.5px; margin-bottom: 3px; }
-      .v-meta td { padding: 2px 4px; }
-      .v-table { font-size: 8.6px; line-height: 1.15; }
-      .v-table th, .v-table td { padding: 1.5px 1.5px; }
-      .day-input { font-size: 8.6px; width: 32px; padding: 0; border: none; background: transparent; color: #000; }
-      .v-footer-grid { font-size: 9.5px; margin-top: 6px; line-height: 1.3; }
-      .sig-line { margin-top: 18px; }
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1 class="page-title">Fuel &amp; Vegetables bill</h1>
 
-    <div class="card no-print">
-      <div class="grid-auto">
-        <div>
-          <label for="awcCode">AWC Code (1-174) * — খুঁজুন বা সিলেক্ট করুন</label>
-          <input type="text" id="awcCode" class="input-editable" list="awcList" placeholder="যেমন: 03, 26, 174" />
-          <datalist id="awcList"></datalist>
-        </div>
-        <div>
-          <label for="billMonth">মাস &amp; বছর (Month Dropdown)</label>
-          <select id="billMonth" class="input-editable" onchange="onMonthChange()">
-            <option value="JANUARY - 2026">JANUARY - 2026</option>
-            <option value="FEBRUARY - 2026">FEBRUARY - 2026</option>
-            <option value="MARCH - 2026">MARCH - 2026</option>
-            <option value="APRIL - 2026">APRIL - 2026</option>
-            <option value="MAY - 2026">MAY - 2026</option>
-            <option value="JUNE - 2026">JUNE - 2026</option>
-            <option value="JULY - 2026">JULY - 2026</option>
-            <option value="AUGUST - 2026">AUGUST - 2026</option>
-            <option value="SEPTEMBER - 2026">SEPTEMBER - 2026</option>
-            <option value="OCTOBER - 2026">OCTOBER - 2026</option>
-            <option value="NOVEMBER - 2026">NOVEMBER - 2026</option>
-            <option value="DECEMBER - 2026" selected>DECEMBER - 2026</option>
-            <option value="JANUARY - 2027">JANUARY - 2027</option>
-            <option value="FEBRUARY - 2027">FEBRUARY - 2027</option>
-            <option value="MARCH - 2027">MARCH - 2027</option>
-            <option value="APRIL - 2027">APRIL - 2027</option>
-            <option value="MAY - 2027">MAY - 2027</option>
-            <option value="JUNE - 2027">JUNE - 2027</option>
-            <option value="JULY - 2027">JULY - 2027</option>
-            <option value="AUGUST - 2027">AUGUST - 2027</option>
-            <option value="SEPTEMBER - 2027">SEPTEMBER - 2027</option>
-            <option value="OCTOBER - 2027">OCTOBER - 2027</option>
-            <option value="NOVEMBER - 2027">NOVEMBER - 2027</option>
-            <option value="DECEMBER - 2027">DECEMBER - 2027</option>
-          </select>
-        </div>
-        <div>
-          <label for="gpSector">GP - Sector (Auto-fill / Locked)</label>
-          <input type="text" id="gpSector" readonly />
-        </div>
-        <div>
-          <label for="awwName">AWW Name (Auto-fill / Locked)</label>
-          <input type="text" id="awwName" readonly />
-        </div>
-        <div>
-          <label for="charge">Charge (Auto-fill / Locked)</label>
-          <input type="text" id="charge" readonly />
-        </div>
-        <div style="grid-column: span 2;">
-          <label for="awcName11">AWC / AWC 11 Digit Code (Auto-fill / Locked)</label>
-          <input type="text" id="awcName11" readonly />
-        </div>
-      </div>
-
-      <p style="font-size:12px;font-weight:700;margin:14px 0 4px;color:#1b5e20;">
-        Master Sheet Input (Columns G to L) — খালি থাকলে সাদা, সংখ্যা বসালে সবুজ (ফাঁকা রাখা যাবে না, অন্তত "0" দিন):
-      </p>
-      <div class="row-gl">
-        <div>
-          <label for="g_pm">G: PM (গর্ভবতী)</label>
-          <input type="number" id="g_pm" min="0" class="input-editable gl-field" placeholder="0" />
-        </div>
-        <div>
-          <label for="h_lm">H: LM (প্রসূতি)</label>
-          <input type="number" id="h_lm" min="0" class="input-editable gl-field" placeholder="0" />
-        </div>
-        <div>
-          <label for="i_6m3">I: 6m to 3yrs</label>
-          <input type="number" id="i_6m3" min="0" class="input-editable gl-field" placeholder="0" />
-        </div>
-        <div>
-          <label for="j_3y6">J: 3yrs to 6yrs</label>
-          <input type="number" id="j_3y6" min="0" class="input-editable gl-field" placeholder="0" />
-        </div>
-        <div>
-          <label for="k_m1">K: M1 DAYS</label>
-          <input type="number" id="k_m1" min="0" class="input-editable gl-field" placeholder="0" />
-        </div>
-        <div>
-          <label for="l_m2">L: M2 DAYS</label>
-          <input type="number" id="l_m2" min="0" class="input-editable gl-field" placeholder="0" />
-        </div>
-      </div>
-
-      <div id="errMsg" class="warn">সবগুলো ঘর (G থেকে L) পূরণ করুন — ফাঁকা রাখা যাবে না, অন্তত 0 বসান।</div>
-
-      <div id="masterCalcSummary" class="calc-summary" style="display:none;"></div>
-
-      <div class="btn-bar">
-        <button class="btn-primary" onclick="generateVouchers()">Submit &amp; Generate 3 Vouchers</button>
-        <button class="btn-success" onclick="downloadPDF()">Download / Print PDF (A4 Vertical)</button>
-        <button class="btn-secondary" onclick="window.print()">Print</button>
-        <button class="btn-secondary" id="btnSaveSheet" onclick="saveCurrentBillToSheet(true)">Save to Google Sheet</button>
-        <span id="sheetStatus" style="font-size:12px;font-weight:700;color:#1565c0;">Google Sheet: Ready</span>
-      </div>
+<div class="control-panel">
+  <h2>JOYPUR ICDS PROJECT, PURULIA — Fuel &amp; Vegetable Voucher Generator</h2>
+  <div class="grid-row">
+    <div class="field">
+      <label>AWC Code</label>
+      <input type="text" id="awcCode" placeholder="e.g. 04" oninput="onAwcCodeChange()">
     </div>
-
-    <div class="mode-bar no-print" id="modeBar" style="display:none;">
-      <div class="mode-question">
-        একইরকম সংখ্যা রেখে বিলটি বানাবো নাকি তারিখ অনুযায়ী বেনিফিসারি সংখ্যা পরিবর্তন করতে চান?
-      </div>
-      <div class="mode-options">
-        <label>
-          <input type="radio" name="editMode" value="same" checked onchange="applyEditMode()" />
-          একই সংখ্যা থাকবে পুরো মাস
-        </label>
-        <label>
-          <input type="radio" name="editMode" value="edit" onchange="applyEditMode()" />
-          তারিখ অনুযায়ী পরিবর্তন করতে চাই
-        </label>
-      </div>
+    <div class="field">
+      <label>AWW Name</label>
+      <input type="text" id="awwName" readonly>
     </div>
-
-    <div id="voucherContainer"></div>
+    <div class="field">
+      <label>Charge</label>
+      <input type="text" id="charge" readonly>
+    </div>
+    <div class="field">
+      <label>Bill Month &amp; Year</label>
+      <select id="billMonth" onchange="generateVouchers()">
+        <option value="DECEMBER - 2026" selected>DECEMBER - 2026</option>
+        <option value="JANUARY - 2027">JANUARY - 2027</option>
+        <option value="FEBRUARY - 2027">FEBRUARY - 2027</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>M1 দিন সংখ্যা (J41 / Y41)</label>
+      <input type="number" id="m1Days" value="12" min="0" oninput="generateVouchers()">
+    </div>
+    <div class="field">
+      <label>M2 দিন সংখ্যা (J42 / Y42)</label>
+      <input type="number" id="m2Days" value="14" min="0" oninput="generateVouchers()">
+    </div>
   </div>
+  <div class="grid-row">
+    <div class="field">
+      <label>গর্ভবতী মহিলা (PW)</label>
+      <input type="number" id="pwCount" value="0" min="0" oninput="generateVouchers()">
+    </div>
+    <div class="field">
+      <label>প্রসূতি মা (LM)</label>
+      <input type="number" id="lmCount" value="0" min="0" oninput="generateVouchers()">
+    </div>
+    <div class="field">
+      <label>৬ মাস–৩ বছর শিশু (6m-3y)</label>
+      <input type="number" id="c6m3y" value="0" min="0" oninput="generateVouchers()">
+    </div>
+    <div class="field">
+      <label>৩–৬ বছর শিশু (3y-6y)</label>
+      <input type="number" id="c3y6y" value="0" min="0" oninput="generateVouchers()">
+    </div>
+    <div class="field">
+      <label>রান্নার দিন সংখ্যা (Cooking Days)</label>
+      <input type="number" id="cookDays" value="26" min="0" max="31" readonly>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="generateVouchers()">Generate 3 Vouchers</button>
+    <button class="btn btn-success" onclick="window.print()">Print A4 Vouchers</button>
+    <span class="status-badge" id="awcStatus">Local AWC Active (174 AWC)</span>
+  </div>
+</div>
 
-  <script>
-    // 174 AWC Master Data (exact from MASTER SHEET columns A-E)
-    const AWC_DATA = [{"code": "03", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUMERA KHATUN", "charge": "Addl.", "name11": "KARKARA-1 / 19340120101"}, {"code": "04", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "RENUKA ROY", "charge": "Main", "name11": "KARKARA- 2 / 19340120102"}, {"code": "05", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "MAYNA MAHATO", "charge": "Main", "name11": "MANTANR / 19340120103"}, {"code": "08", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "MALATI MAHATO", "charge": "Main", "name11": "JAMRA / 19340120104"}, {"code": "09", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUMATA MANDAL", "charge": "Main", "name11": "GOPINATHPUR / 19340120105"}, {"code": "10", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUNITA CHOUDHURY", "charge": "Main", "name11": "SIDHI HORIJAN / 19340120106"}, {"code": "11", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "TRIPTI MAJHI", "charge": "Main", "name11": "SIDHI / 19340120107"}, {"code": "12", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "KALPANA MUKHERJEE", "charge": "Main", "name11": "KASHIPUR / 19340120108"}, {"code": "76", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SABITA RAJWAR", "charge": "Addl.", "name11": "LAYADIH / 19340120109"}, {"code": "92", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SHIBANI MITRA MAJUMDER", "charge": "Main", "name11": "NARANDIH DHDKIDI / 19340120110"}, {"code": "114", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "JOSHODA GOPE", "charge": "Main", "name11": "KAKARA MUSLIMPARA / 19340120111"}, {"code": "93", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "PRATIMA MAHATO", "charge": "Main", "name11": "DHUMADIH / 19340120112"}, {"code": "95", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "BHABANI MAHATO", "charge": "Main", "name11": "BAIJANATHDIH / 19340120113"}, {"code": "127", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUMERA KHATUN", "charge": "Main", "name11": "JAMRA MASJIDKULI / 19340120114"}, {"code": "126", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SABITA RAJWER", "charge": "Main", "name11": "BALITANR / 19340120115"}, {"code": "124", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "MEENA KEOT", "charge": "Main", "name11": "JELIADIH / 19340120116"}, {"code": "123", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "KOUSHALYA DAS", "charge": "Main", "name11": "BABUDIH / 19340120117"}, {"code": "125", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "PUSPABALA MAHATO", "charge": "Main", "name11": "SIDHI DURGAMELA / 19340120118"}, {"code": "129", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "UMA ROY", "charge": "Addl.", "name11": "KARKARA MINORITY / 19340120119"}, {"code": "170", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "PRATIMA MAHATO", "charge": "Addl.", "name11": "KARKARA-5 / 19340120120"}, {"code": "01", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "PRAMILA GOPE", "charge": "Main", "name11": "DAMRU / 19340120201"}, {"code": "94", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "RADHIBALA MAHATO", "charge": "Main", "name11": "DAMRU-2 / 19340120202"}, {"code": "02", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "ROHINIBALA MAHATO", "charge": "Main", "name11": "DAMBERA / 19340120203"}, {"code": "06", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BHARATI SINGH MAHATO", "charge": "Main", "name11": "BHADUDIH / 19340120204"}, {"code": "07", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BHADU MAHATO", "charge": "Main", "name11": "AMIRDI / 19340120205"}, {"code": "77", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "UMA ROY", "charge": "Main", "name11": "RAREKACHA / 19340120206"}, {"code": "113", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BABY CHANDRA", "charge": "Addl.", "name11": "DAMBERATANR / 19340120207"}, {"code": "128", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BHARATI SINGH MAHATO", "charge": "Addl.", "name11": "BHADUDIH M PARA / 19340120208"}, {"code": "17", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "JAYANTI MAHATO", "charge": "Addl.", "name11": "ROPO DAK BANGLO / 19340120209"}, {"code": "18", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "ANITA MAHATO", "charge": "Main", "name11": "ROPO-2 / 19340120210"}, {"code": "13", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "JURANI MAHATO", "charge": "Main", "name11": "EKDUARA / 19340120211"}, {"code": "14", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SUMITRA MAHATO", "charge": "Main", "name11": "CHIRKAMU / 19340120212"}, {"code": "16", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SUCHITRA PARAMANIK", "charge": "Main", "name11": "BALI / 19340120213"}, {"code": "132", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "MINAKSHI MAHATO", "charge": "Main", "name11": "ROPO M PARA / 19340120214"}, {"code": "133", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "TAPATI CHATERJEE", "charge": "Main", "name11": "KACHAGORA / 19340120215"}, {"code": "130", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "RUPALI CHTTARAJ", "charge": "Main", "name11": "BARAMALKA / 19340120216"}, {"code": "116", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SHIBANI KISKU", "charge": "Main", "name11": "ASHANIYA / 19340120217"}, {"code": "96", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SHIBANI KISKU", "charge": "Addl.", "name11": "KHERGORA / 19340120218"}, {"code": "131", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "JAYANTI MAHATO", "charge": "Main", "name11": "BALI M PARA / 19340120219"}, {"code": "171", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "ANITA MAHATO", "charge": "Addl.", "name11": "ROPO MUSLIM PARADIH / 19340120220"}, {"code": "15", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "ANITA GOPE", "charge": "Main", "name11": "TALMU / 19340120301"}, {"code": "19", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "HIMANI KARMAKAR", "charge": "Main", "name11": "DARIKURI / 19340120302"}, {"code": "20", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KALYANI MAHATO", "charge": "Main", "name11": "PUNDAG PRY SCHOOL / 19340120303"}, {"code": "21", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "LATIKA MAHATO", "charge": "Addl.", "name11": "CHOUKIBERA / 19340120304"}, {"code": "22", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "PRAMILA MAJHI", "charge": "Main", "name11": "HATINADA / 19340120305"}, {"code": "78", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "MALATI MAHATO", "charge": "Main", "name11": "SINGHGHAGRA / 19340120306"}, {"code": "79", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "LATIKA MAHATO", "charge": "Main", "name11": "SAHAJANANDA ASHRAM / 19340120307"}, {"code": "80", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "SABITA HEMBRAM", "charge": "Main", "name11": "PIRI / 19340120308"}, {"code": "97", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "DASHAMI MAHATO", "charge": "Main", "name11": "SHALAGRAM / 19340120309"}, {"code": "98", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KSHAMA MUKHERJEE", "charge": "Main", "name11": "BAGLATA / 19340120310"}, {"code": "115", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "NILIMA CHATTARAJ", "charge": "Addl.", "name11": "BHAGUDIH / 19340120311"}, {"code": "117", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KALYANI MAHATAO", "charge": "Addl.", "name11": "CHHAKUDIH / 19340120312"}, {"code": "134", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KANIKA MAHATO", "charge": "Addl.", "name11": "PUNDAG BASTI / 19340120313"}, {"code": "135", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "BELARANI MAHATO", "charge": "Main", "name11": "PALASHDIH / 19340120314"}, {"code": "136", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "ALOKA MAHATO", "charge": "Main", "name11": "BADHADIH / 19340120315"}, {"code": "137", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "MALATI MAHATO", "charge": "Main", "name11": "SINGH GHAGRA MAJHIPARA / 19340120316"}, {"code": "138", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "NILIMA CHATTARAJ", "charge": "Main", "name11": "DARIKURI MAJHIPARA / 19340120317"}, {"code": "28", "gp": "GP:  GHAGRA                    Sector:  PUNDAG (03)", "aww": "CHINIMANI MAHATO", "charge": "Main", "name11": "SUSHNIDI / 19340120318"}, {"code": "143", "gp": "GP:  GHAGRA                    Sector:  PUNDAG (03)", "aww": "SAKUNTALA MAHATO", "charge": "Main", "name11": "KALYANPUR / 19340120319"}, {"code": "23", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "RAMANI MAHATO", "charge": "Main", "name11": "BANGIDIRI / 19340120401"}, {"code": "24", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "CHAPALA MAHATO", "charge": "Main", "name11": "KARMATAR / 19340120402"}, {"code": "25", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "DIPALI MAHATO", "charge": "Addl.", "name11": "BARKITANR / 19340120403"}, {"code": "26", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "SULEKHA SOREN", "charge": "Addl.", "name11": "PATAMJURI / 19340120404"}, {"code": "27", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "SULEKHA SOREN", "charge": "Main", "name11": "RANGADIH / 19340120405"}, {"code": "29", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "KABITA SARKAR", "charge": "Main", "name11": "GHAGRA / 19340120406"}, {"code": "30", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "RADHIKA KUMAR", "charge": "Main", "name11": "CHHATKA / 19340120407"}, {"code": "31", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "DALLYBALA MAHATO", "charge": "Main", "name11": "SHYAMPUR / 19340120408"}, {"code": "32", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BATASI MAHATO", "charge": "Main", "name11": "JORROW / 19340120409"}, {"code": "81", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "SHIKHA MAHATO", "charge": "Main", "name11": "KOSHANGI / 19340120410"}, {"code": "82", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "KAWAHARA / 19340120411"}, {"code": "99", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "CHANDANA MODAK", "charge": "Addl.", "name11": "UDAYPUR / 19340120412"}, {"code": "100", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "RADHIKA KUMAR", "charge": "Addl.", "name11": "DIMDIHA / 19340120413"}, {"code": "118", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BABLI GORAIN", "charge": "Main", "name11": "SUSNIDI N PARA / 19340120414"}, {"code": "119", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "KABITA GOPE", "charge": "Main", "name11": "KALIKAPUR / 19340120415"}, {"code": "139", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "CHANDANA MODAK", "charge": "Main", "name11": "BANSHGARH / 19340120416"}, {"code": "140", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "PANCHAMI MAHATO", "charge": "Main", "name11": "SIMULTANR M PARA / 19340120417"}, {"code": "141", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BANANI DAS", "charge": "Main", "name11": "HINJARI / 19340120418"}, {"code": "142", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BABLI GORAIN", "charge": "Addl.", "name11": "RAMPUR / 19340120419"}, {"code": "144", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "ABALA MAHATO", "charge": "Main", "name11": "DAHIKURI / 19340120420"}, {"code": "172", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "KABITA SARKAR", "charge": "Addl.", "name11": "GARIATARH / 19340120421"}, {"code": "33", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SANJOTI MAHATO", "charge": "Main", "name11": "ALKUSHA / 19340120501"}, {"code": "34", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "USHA RAJWER", "charge": "Main", "name11": "HATIMURI / 19340120502"}, {"code": "35", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "NUNIBALA MAHATO", "charge": "Main", "name11": "HOYANGDA / 19340120503"}, {"code": "36", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "MANISHA BHATTACHARJEE", "charge": "Main", "name11": "NATUNDI / 19340120504"}, {"code": "37", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SWARNA KUMAR", "charge": "Main", "name11": "BARBENDYA-1 / 19340120505"}, {"code": "38", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "JABARANI RAJWAR", "charge": "Main", "name11": "BARBENDYA 2 / 19340120506"}, {"code": "39", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "TILOKA RAJWAR", "charge": "Main", "name11": "BARBENDYA LINEPARA / 19340120507"}, {"code": "40", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "ALPANA MUKHERJEE", "charge": "Main", "name11": "CHATIPARA / 19340120508"}, {"code": "45", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SUPRIYA MUKHERJEE", "charge": "Main", "name11": "JOYPUR NAMOPARA / 19340120509"}, {"code": "42", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BASANTI GHOSHAL", "charge": "Main", "name11": "JOYPUR HORIJON / 19340120510"}, {"code": "43", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BUNU DUTTA", "charge": "Main", "name11": "JOYPUR PRYMARY SCHOOL / 19340120511"}, {"code": "44", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BABLI KARMAKAR", "charge": "Main", "name11": "BAGTIPARA / 19340120512"}, {"code": "41", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BUNU DUTTA", "charge": "Addl.", "name11": "GHUNIAPARA / 19340120513"}, {"code": "83", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "KALOMONI MAHATO", "charge": "Main", "name11": "PARGA / 19340120514"}, {"code": "84", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BABY CHANDRA", "charge": "Main", "name11": "DHABANI / 19340120515"}, {"code": "104", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "ANITA MAHATO", "charge": "Main", "name11": "KHEDATANR / 19340120516"}, {"code": "102", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "JABA RAJWER", "charge": "Main", "name11": "GOWALADIH / 19340120517"}, {"code": "101", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "APARNA KAYAL", "charge": "Main", "name11": "SIMULTANR / 19340120518"}, {"code": "103", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "GEETA GORAIN", "charge": "Main", "name11": "URDU BANGLA / 19340120519"}, {"code": "145", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SANAKA RAJWER", "charge": "Main", "name11": "BARBENDYA NEW PRY / 19340120520"}, {"code": "146", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "RIYA HAZRA", "charge": "Main", "name11": "MANDAPDIH / 19340120521"}, {"code": "147", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "GEETA GORAIN", "charge": "Addl.", "name11": "CHATIPARA MINORITY / 19340120522"}, {"code": "148", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SANGHAMITRA BAURI", "charge": "Main", "name11": "JOYPUR TALTALA / 19340120523"}, {"code": "150", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "USHA RAJWAR", "charge": "Main", "name11": "JOYPUR M PARA / 19340120524"}, {"code": "149", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "MOUSUMI DUTTA", "charge": "Main", "name11": "BAGTIKULI / 19340120525"}, {"code": "151", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BINDU DAS", "charge": "Main", "name11": "BAIDHET / 19340120526"}, {"code": "46", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SHIKHA BAURI", "charge": "Main", "name11": "RAHARDAGA / 19340120601"}, {"code": "47", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "ASHALATA MAHATO", "charge": "Main", "name11": "BHADDI / 19340120602"}, {"code": "48", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "BANANI MUKHERJEE", "charge": "Main", "name11": "MUKUNDAPUR / 19340120603"}, {"code": "49", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "MAMATA MAHATO", "charge": "Main", "name11": "SHYAMPUR / 19340120604"}, {"code": "50", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "LAMI RANI MAHATO", "charge": "Main", "name11": "DHABANI / 19340120605"}, {"code": "51", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "ILA MAHATO", "charge": "Main", "name11": "TUNTA / 19340120606"}, {"code": "52", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "RADHIKA KHAWAS", "charge": "Main", "name11": "BALIAGORA / 19340120607"}, {"code": "53", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "ARUNDHUTI MAHATO", "charge": "Main", "name11": "JAHAJPUR / 19340120608"}, {"code": "54", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYA RANI MAHATO", "charge": "Main", "name11": "SREERAMPUR / 19340120609"}, {"code": "55", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "BABLI MAHATO", "charge": "Main", "name11": "SREERAMPUR-2 / 19340120610"}, {"code": "56", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYABALA MAHATO", "charge": "Main", "name11": "SALOGRAM / 19340120611"}, {"code": "85", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "MANJURA MAHATO", "charge": "Main", "name11": "PRATAPPUR / 19340120612"}, {"code": "86", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "UTTARA MAHATO", "charge": "Main", "name11": "KULARA / 19340120613"}, {"code": "105", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SHIBANI MUKHERJEE", "charge": "Main", "name11": "CHITAHI / 19340120614"}, {"code": "106", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "NARAYANI DEWASI", "charge": "Main", "name11": "KAMUKHAP / 19340120615"}, {"code": "121", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "MANJU BESRA", "charge": "Main", "name11": "LITIYADI / 19340120616"}, {"code": "107", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "PURNIMA KARMAKAR", "charge": "Main", "name11": "SREERAMPUR HARIJON / 19340120617"}, {"code": "120", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SUMANA MAHATO", "charge": "Main", "name11": "JAHAJPUR NAMOPARA / 19340120618"}, {"code": "152", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "PRATIMA BAURI", "charge": "Main", "name11": "MUKUNDAPUR NAMOPARA / 19340120619"}, {"code": "153", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SONALI CHATTARAJ", "charge": "Main", "name11": "MUKUNDAPUR BAURIPARA / 19340120620"}, {"code": "154", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "PRATIVA MAHATO", "charge": "Main", "name11": "DUMURDI / 19340120621"}, {"code": "155", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYA MAHATO", "charge": "Main", "name11": "BANDHDIH GHAGRI / 19340120622"}, {"code": "156", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SAHACHARI MAHATO", "charge": "Main", "name11": "MIRDI / 19340120623"}, {"code": "157", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "NAMITA MAHATO", "charge": "Main", "name11": "BANDHDIH SRIRAMPUR / 19340120624"}, {"code": "158", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYA RANI MAHATO", "charge": "Addl.", "name11": "KHAERTANR / 19340120625"}, {"code": "57", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "KANIKA MAHATO", "charge": "Main", "name11": "SHIMULTANR / 19340120701"}, {"code": "58", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "PIPRATANR / 19340120702"}, {"code": "59", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "TANASI / 19340120703"}, {"code": "60", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "PARBATI MAHATO", "charge": "Main", "name11": "UPARKAHAN-1 / 19340120704"}, {"code": "61", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "CHARUBALA MAHATO", "charge": "Main", "name11": "MAHATODIH / 19340120705"}, {"code": "63", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "KALYANI SARDAR", "charge": "Main", "name11": "JHALMAMRA / 19340120706"}, {"code": "64", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SHANTO MAHATO", "charge": "Main", "name11": "KANUDI / 19340120707"}, {"code": "65", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "ARATI MAHATO", "charge": "Main", "name11": "PALANJA-1 / 19340120708"}, {"code": "66", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SABITRI DAS", "charge": "Main", "name11": "NARANPUR / 19340120709"}, {"code": "87", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "ARATI MAHATO", "charge": "Main", "name11": "UPARKAHAN-2 / 19340120710"}, {"code": "88", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "JAMUNA MAHATO", "charge": "Main", "name11": "RANGUNITANR / 19340120711"}, {"code": "109", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "MANJU ROY", "charge": "Main", "name11": "BHELAIDIH / 19340120712"}, {"code": "62", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "PRAMILA MAHATO", "charge": "Main", "name11": "CHAPAITANR / 19340120713"}, {"code": "110", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SUNILA MAHATO", "charge": "Main", "name11": "JABKADI HETKAHAN / 19340120714"}, {"code": "108", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SWAPNA MAHATO", "charge": "Main", "name11": "JARITANR / 19340120715"}, {"code": "159", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "NEPURA MAHATO", "charge": "Main", "name11": "BADHDIH / 19340120716"}, {"code": "160", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "GANDHARI MAHATO", "charge": "Main", "name11": "MANIPUR / 19340120717"}, {"code": "161", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "CHARUBALA MAHATO", "charge": "Addl.", "name11": "KUMARPARA / 19340120718"}, {"code": "162", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SARATHI RUHIDAS", "charge": "Main", "name11": "GHANUKDIH / 19340120719"}, {"code": "163", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "LATIKA MAHATO", "charge": "Main", "name11": "PALANJA NAMOPARA / 19340120720"}, {"code": "173", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "MAYAMAYEE MAHATO", "charge": "Main", "name11": "UPARKAHAN NAMOPARA / 19340120721"}, {"code": "67", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "AHALYA MAHATO", "charge": "Main", "name11": "KOKIARA / 19340120801"}, {"code": "68", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SHYAMA DEY", "charge": "Main", "name11": "BARAGRAM / 19340120802"}, {"code": "69", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "KABITA MAHATO", "charge": "Main", "name11": "BARTANR / 19340120803"}, {"code": "70", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SULOCHANA MAHATO", "charge": "Main", "name11": "AGHARPUR / 19340120804"}, {"code": "71", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SHYAMA DAS", "charge": "Main", "name11": "RAMAMOTI / 19340120805"}, {"code": "72", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "MUKTARANI GORAIN", "charge": "Main", "name11": "CHAITANDIH / 19340120806"}, {"code": "73", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "PURNIMA MAHATO", "charge": "Main", "name11": "BALIBHASA / 19340120807"}, {"code": "74", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "JAMUNA MAHATO", "charge": "Main", "name11": "KUSUMTIKRI / 19340120808"}, {"code": "75", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "PAPMPA MAHATO", "charge": "Main", "name11": "HARGARA / 19340120809"}, {"code": "89", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "YOSWADA MAHATO", "charge": "Main", "name11": "DURMA / 19340120810"}, {"code": "90", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "TINKU BHATTACHRYA", "charge": "Main", "name11": "KATHALTANR / 19340120811"}, {"code": "91", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "RINKU MAHATO", "charge": "Main", "name11": "BANGORA / 19340120812"}, {"code": "111", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "KALYANI GORAIN", "charge": "Main", "name11": "MANAKCHITA / 19340120813"}, {"code": "122", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "RASANABALA MAHATO", "charge": "Main", "name11": "BHERIYA / 19340120814"}, {"code": "112", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "BINATA BAURI", "charge": "Main", "name11": "SELANI / 19340120815"}, {"code": "164", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "TULSI CHATTERJEE", "charge": "Main", "name11": "BARAGRAM M PARA / 19340120816"}, {"code": "165", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "SHILPHOR / 19340120817"}, {"code": "166", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "MUTUKA MAHATO", "charge": "Main", "name11": "HARGARA U PARA / 19340120818"}, {"code": "167", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "RADHARANI GOSWAMI", "charge": "Main", "name11": "GUNJA / 19340120819"}, {"code": "168", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "REKHA HALDER", "charge": "Main", "name11": "JAHIRADI / 19340120820"}, {"code": "169", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "AMBIKA MAHATO", "charge": "Main", "name11": "PARBADDI BARODIH / 19340120821"}, {"code": "174", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SARATHI SARKAR", "charge": "Main", "name11": "SILPHORE KALINDIPARA / 19340120822"}];
+<div id="voucherContainer"></div>
 
-    // Locked Excel rows in Fuel Voucher: 14 (day 6), 28 (day 20), 33 (day 25), 35 (day 27), 40 (total) + day 13 Sunday
-    const LOCKED_DAYS = new Set([6, 13, 20, 25, 27]);
-    const HOLIDAY_LABELS = {
-      6: "র বি বা র  -  SUNDAY",
-      13: "র বি বা র  -  SUNDAY",
-      20: "র বি বা র  -  SUNDAY",
-      25: "CHRISTMAS DAY",
-      27: "র বি বা র  -  SUNDAY"
-    };
-    const DAY_MENU = {
-      1: ["M2", "মঙ্গল"], 2: ["M1", "বুধ"], 3: ["M2", "বৃহঃ"], 4: ["M1", "শুক্র"], 5: ["M2", "শনি"],
-      6: ["রবি", ""], 7: ["M1", "সোম"], 8: ["M2", "মঙ্গল"], 9: ["M1", "বুধ"], 10: ["M2", "বৃহঃ"],
-      11: ["M1", "শুক্র"], 12: ["M2", "শনি"], 13: ["রবি", ""], 14: ["M1", "সোম"], 15: ["M2", "মঙ্গল"],
-      16: ["M1", "বুধ"], 17: ["M2", "বৃহঃ"], 18: ["M1", "শুক্র"], 19: ["M2", "শনি"], 20: ["রবি", ""],
-      21: ["M1", "সোম"], 22: ["M2", "মঙ্গল"], 23: ["M1", "বুধ"], 24: ["M2", "বৃহঃ"], 25: ["ছুটি", ""],
-      26: ["M2", "শনি"], 27: ["রবি", ""], 28: ["M1", "সোম"], 29: ["M2", "মঙ্গল"], 30: ["M1", "বুধ"],
-      31: ["M2", "বৃহঃ"]
-    };
+<script>
+const AWC_DATA = [{"code": "03", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUMERA KHATUN", "charge": "Addl.", "name11": "KARKARA-1 / 19340120101"}, {"code": "04", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "RENUKA ROY", "charge": "Main", "name11": "KARKARA- 2 / 19340120102"}, {"code": "05", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "MAYNA MAHATO", "charge": "Main", "name11": "MANTANR / 19340120103"}, {"code": "08", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "MALATI MAHATO", "charge": "Main", "name11": "JAMRA / 19340120104"}, {"code": "09", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUMATA MANDAL", "charge": "Main", "name11": "GOPINATHPUR / 19340120105"}, {"code": "10", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUNITA CHOUDHURY", "charge": "Main", "name11": "SIDHI HORIJAN / 19340120106"}, {"code": "11", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "TRIPTI MAJHI", "charge": "Main", "name11": "SIDHI / 19340120107"}, {"code": "12", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "KALPANA MUKHERJEE", "charge": "Main", "name11": "KASHIPUR / 19340120108"}, {"code": "76", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SABITA RAJWAR", "charge": "Addl.", "name11": "LAYADIH / 19340120109"}, {"code": "92", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SHIBANI MITRA MAJUMDER", "charge": "Main", "name11": "NARANDIH DHDKIDI / 19340120110"}, {"code": "114", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "JOSHODA GOPE", "charge": "Main", "name11": "KAKARA MUSLIMPARA / 19340120111"}, {"code": "93", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "PRATIMA MAHATO", "charge": "Main", "name11": "DHUMADIH / 19340120112"}, {"code": "95", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "BHABANI MAHATO", "charge": "Main", "name11": "BAIJANATHDIH / 19340120113"}, {"code": "127", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SUMERA KHATUN", "charge": "Main", "name11": "JAMRA MASJIDKULI / 19340120114"}, {"code": "126", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "SABITA RAJWER", "charge": "Main", "name11": "BALITANR / 19340120115"}, {"code": "124", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "MEENA KEOT", "charge": "Main", "name11": "JELIADIH / 19340120116"}, {"code": "123", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "KOUSHALYA DAS", "charge": "Main", "name11": "BABUDIH / 19340120117"}, {"code": "125", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "PUSPABALA MAHATO", "charge": "Main", "name11": "SIDHI DURGAMELA / 19340120118"}, {"code": "129", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "UMA ROY", "charge": "Addl.", "name11": "KARKARA MINORITY / 19340120119"}, {"code": "170", "gp": "GP:  SIDHI-JAMRA                    Sector:  SIDHI-JAMRA (01)", "aww": "PRATIMA MAHATO", "charge": "Addl.", "name11": "KARKARA-5 / 19340120120"}, {"code": "01", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "PRAMILA GOPE", "charge": "Main", "name11": "DAMRU / 19340120201"}, {"code": "94", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "RADHIBALA MAHATO", "charge": "Main", "name11": "DAMRU-2 / 19340120202"}, {"code": "02", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "ROHINIBALA MAHATO", "charge": "Main", "name11": "DAMBERA / 19340120203"}, {"code": "06", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BHARATI SINGH MAHATO", "charge": "Main", "name11": "BHADUDIH / 19340120204"}, {"code": "07", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BHADU MAHATO", "charge": "Main", "name11": "AMIRDI / 19340120205"}, {"code": "77", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "UMA ROY", "charge": "Main", "name11": "RAREKACHA / 19340120206"}, {"code": "113", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BABY CHANDRA", "charge": "Addl.", "name11": "DAMBERATANR / 19340120207"}, {"code": "128", "gp": "GP:  SIDHI-JAMRA                            Sector:  ROPO (02)", "aww": "BHARATI SINGH MAHATO", "charge": "Addl.", "name11": "BHADUDIH M PARA / 19340120208"}, {"code": "17", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "JAYANTI MAHATO", "charge": "Addl.", "name11": "ROPO DAK BANGLO / 19340120209"}, {"code": "18", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "ANITA MAHATO", "charge": "Main", "name11": "ROPO-2 / 19340120210"}, {"code": "13", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "JURANI MAHATO", "charge": "Main", "name11": "EKDUARA / 19340120211"}, {"code": "14", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SUMITRA MAHATO", "charge": "Main", "name11": "CHIRKAMU / 19340120212"}, {"code": "16", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SUCHITRA PARAMANIK", "charge": "Main", "name11": "BALI / 19340120213"}, {"code": "132", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "MINAKSHI MAHATO", "charge": "Main", "name11": "ROPO M PARA / 19340120214"}, {"code": "133", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "TAPATI CHATERJEE", "charge": "Main", "name11": "KACHAGORA / 19340120215"}, {"code": "130", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "RUPALI CHTTARAJ", "charge": "Main", "name11": "BARAMALKA / 19340120216"}, {"code": "116", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SHIBANI KISKU", "charge": "Main", "name11": "ASHANIYA / 19340120217"}, {"code": "96", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "SHIBANI KISKU", "charge": "Addl.", "name11": "KHERGORA / 19340120218"}, {"code": "131", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "JAYANTI MAHATO", "charge": "Main", "name11": "BALI M PARA / 19340120219"}, {"code": "171", "gp": "GP:  ROPO                            Sector:  ROPO (02)", "aww": "ANITA MAHATO", "charge": "Addl.", "name11": "ROPO MUSLIM PARADIH / 19340120220"}, {"code": "15", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "ANITA GOPE", "charge": "Main", "name11": "TALMU / 19340120301"}, {"code": "19", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "HIMANI KARMAKAR", "charge": "Main", "name11": "DARIKURI / 19340120302"}, {"code": "20", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KALYANI MAHATO", "charge": "Main", "name11": "PUNDAG PRY SCHOOL / 19340120303"}, {"code": "21", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "LATIKA MAHATO", "charge": "Addl.", "name11": "CHOUKIBERA / 19340120304"}, {"code": "22", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "PRAMILA MAJHI", "charge": "Main", "name11": "HATINADA / 19340120305"}, {"code": "78", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "MALATI MAHATO", "charge": "Main", "name11": "SINGHGHAGRA / 19340120306"}, {"code": "79", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "LATIKA MAHATO", "charge": "Main", "name11": "SAHAJANANDA ASHRAM / 19340120307"}, {"code": "80", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "SABITA HEMBRAM", "charge": "Main", "name11": "PIRI / 19340120308"}, {"code": "97", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "DASHAMI MAHATO", "charge": "Main", "name11": "SHALAGRAM / 19340120309"}, {"code": "98", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KSHAMA MUKHERJEE", "charge": "Main", "name11": "BAGLATA / 19340120310"}, {"code": "115", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "NILIMA CHATTARAJ", "charge": "Addl.", "name11": "BHAGUDIH / 19340120311"}, {"code": "117", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KALYANI MAHATAO", "charge": "Addl.", "name11": "CHHAKUDIH / 19340120312"}, {"code": "134", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "KANIKA MAHATO", "charge": "Addl.", "name11": "PUNDAG BASTI / 19340120313"}, {"code": "135", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "BELARANI MAHATO", "charge": "Main", "name11": "PALASHDIH / 19340120314"}, {"code": "136", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "ALOKA MAHATO", "charge": "Main", "name11": "BADHADIH / 19340120315"}, {"code": "137", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "MALATI MAHATO", "charge": "Main", "name11": "SINGH GHAGRA MAJHIPARA / 19340120316"}, {"code": "138", "gp": "GP:  ROPO                            Sector:  PUNDAG (03)", "aww": "NILIMA CHATTARAJ", "charge": "Main", "name11": "DARIKURI MAJHIPARA / 19340120317"}, {"code": "28", "gp": "GP:  GHAGRA                    Sector:  PUNDAG (03)", "aww": "CHINIMANI MAHATO", "charge": "Main", "name11": "SUSHNIDI / 19340120318"}, {"code": "143", "gp": "GP:  GHAGRA                    Sector:  PUNDAG (03)", "aww": "SAKUNTALA MAHATO", "charge": "Main", "name11": "KALYANPUR / 19340120319"}, {"code": "23", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "RAMANI MAHATO", "charge": "Main", "name11": "BANGIDIRI / 19340120401"}, {"code": "24", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "CHAPALA MAHATO", "charge": "Main", "name11": "KARMATAR / 19340120402"}, {"code": "25", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "DIPALI MAHATO", "charge": "Addl.", "name11": "BARKITANR / 19340120403"}, {"code": "26", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "SULEKHA SOREN", "charge": "Addl.", "name11": "PATAMJURI / 19340120404"}, {"code": "27", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "SULEKHA SOREN", "charge": "Main", "name11": "RANGADIH / 19340120405"}, {"code": "29", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "KABITA SARKAR", "charge": "Main", "name11": "GHAGRA / 19340120406"}, {"code": "30", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "RADHIKA KUMAR", "charge": "Main", "name11": "CHHATKA / 19340120407"}, {"code": "31", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "DALLYBALA MAHATO", "charge": "Main", "name11": "SHYAMPUR / 19340120408"}, {"code": "32", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BATASI MAHATO", "charge": "Main", "name11": "JORROW / 19340120409"}, {"code": "81", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "SHIKHA MAHATO", "charge": "Main", "name11": "KOSHANGI / 19340120410"}, {"code": "82", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "KAWAHARA / 19340120411"}, {"code": "99", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "CHANDANA MODAK", "charge": "Addl.", "name11": "UDAYPUR / 19340120412"}, {"code": "100", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "RADHIKA KUMAR", "charge": "Addl.", "name11": "DIMDIHA / 19340120413"}, {"code": "118", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BABLI GORAIN", "charge": "Main", "name11": "SUSNIDI N PARA / 19340120414"}, {"code": "119", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "KABITA GOPE", "charge": "Main", "name11": "KALIKAPUR / 19340120415"}, {"code": "139", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "CHANDANA MODAK", "charge": "Main", "name11": "BANSHGARH / 19340120416"}, {"code": "140", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "PANCHAMI MAHATO", "charge": "Main", "name11": "SIMULTANR M PARA / 19340120417"}, {"code": "141", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BANANI DAS", "charge": "Main", "name11": "HINJARI / 19340120418"}, {"code": "142", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "BABLI GORAIN", "charge": "Addl.", "name11": "RAMPUR / 19340120419"}, {"code": "144", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "ABALA MAHATO", "charge": "Main", "name11": "DAHIKURI / 19340120420"}, {"code": "172", "gp": "GP:  GHAGRA                    Sector:  GHAGHRA (04)", "aww": "KABITA SARKAR", "charge": "Addl.", "name11": "GARIATARH / 19340120421"}, {"code": "33", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SANJOTI MAHATO", "charge": "Main", "name11": "ALKUSHA / 19340120501"}, {"code": "34", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "USHA RAJWER", "charge": "Main", "name11": "HATIMURI / 19340120502"}, {"code": "35", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "NUNIBALA MAHATO", "charge": "Main", "name11": "HOYANGDA / 19340120503"}, {"code": "36", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "MANISHA BHATTACHARJEE", "charge": "Main", "name11": "NATUNDI / 19340120504"}, {"code": "37", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SWARNA KUMAR", "charge": "Main", "name11": "BARBENDYA-1 / 19340120505"}, {"code": "38", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "JABARANI RAJWAR", "charge": "Main", "name11": "BARBENDYA 2 / 19340120506"}, {"code": "39", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "TILOKA RAJWAR", "charge": "Main", "name11": "BARBENDYA LINEPARA / 19340120507"}, {"code": "40", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "ALPANA MUKHERJEE", "charge": "Main", "name11": "CHATIPARA / 19340120508"}, {"code": "45", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SUPRIYA MUKHERJEE", "charge": "Main", "name11": "JOYPUR NAMOPARA / 19340120509"}, {"code": "42", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BASANTI GHOSHAL", "charge": "Main", "name11": "JOYPUR HORIJON / 19340120510"}, {"code": "43", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BUNU DUTTA", "charge": "Main", "name11": "JOYPUR PRYMARY SCHOOL / 19340120511"}, {"code": "44", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BABLI KARMAKAR", "charge": "Main", "name11": "BAGTIPARA / 19340120512"}, {"code": "41", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BUNU DUTTA", "charge": "Addl.", "name11": "GHUNIAPARA / 19340120513"}, {"code": "83", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "KALOMONI MAHATO", "charge": "Main", "name11": "PARGA / 19340120514"}, {"code": "84", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BABY CHANDRA", "charge": "Main", "name11": "DHABANI / 19340120515"}, {"code": "104", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "ANITA MAHATO", "charge": "Main", "name11": "KHEDATANR / 19340120516"}, {"code": "102", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "JABA RAJWER", "charge": "Main", "name11": "GOWALADIH / 19340120517"}, {"code": "101", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "APARNA KAYAL", "charge": "Main", "name11": "SIMULTANR / 19340120518"}, {"code": "103", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "GEETA GORAIN", "charge": "Main", "name11": "URDU BANGLA / 19340120519"}, {"code": "145", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SANAKA RAJWER", "charge": "Main", "name11": "BARBENDYA NEW PRY / 19340120520"}, {"code": "146", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "RIYA HAZRA", "charge": "Main", "name11": "MANDAPDIH / 19340120521"}, {"code": "147", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "GEETA GORAIN", "charge": "Addl.", "name11": "CHATIPARA MINORITY / 19340120522"}, {"code": "148", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "SANGHAMITRA BAURI", "charge": "Main", "name11": "JOYPUR TALTALA / 19340120523"}, {"code": "150", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "USHA RAJWAR", "charge": "Main", "name11": "JOYPUR M PARA / 19340120524"}, {"code": "149", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "MOUSUMI DUTTA", "charge": "Main", "name11": "BAGTIKULI / 19340120525"}, {"code": "151", "gp": "GP:  JOYPUR                    Sector:  JOYPUR (05)", "aww": "BINDU DAS", "charge": "Main", "name11": "BAIDHET / 19340120526"}, {"code": "46", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SHIKHA BAURI", "charge": "Main", "name11": "RAHARDAGA / 19340120601"}, {"code": "47", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "ASHALATA MAHATO", "charge": "Main", "name11": "BHADDI / 19340120602"}, {"code": "48", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "BANANI MUKHERJEE", "charge": "Main", "name11": "MUKUNDAPUR / 19340120603"}, {"code": "49", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "MAMATA MAHATO", "charge": "Main", "name11": "SHYAMPUR / 19340120604"}, {"code": "50", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "LAMI RANI MAHATO", "charge": "Main", "name11": "DHABANI / 19340120605"}, {"code": "51", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "ILA MAHATO", "charge": "Main", "name11": "TUNTA / 19340120606"}, {"code": "52", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "RADHIKA KHAWAS", "charge": "Main", "name11": "BALIAGORA / 19340120607"}, {"code": "53", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "ARUNDHUTI MAHATO", "charge": "Main", "name11": "JAHAJPUR / 19340120608"}, {"code": "54", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYA RANI MAHATO", "charge": "Main", "name11": "SREERAMPUR / 19340120609"}, {"code": "55", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "BABLI MAHATO", "charge": "Main", "name11": "SREERAMPUR-2 / 19340120610"}, {"code": "56", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYABALA MAHATO", "charge": "Main", "name11": "SALOGRAM / 19340120611"}, {"code": "85", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "MANJURA MAHATO", "charge": "Main", "name11": "PRATAPPUR / 19340120612"}, {"code": "86", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "UTTARA MAHATO", "charge": "Main", "name11": "KULARA / 19340120613"}, {"code": "105", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SHIBANI MUKHERJEE", "charge": "Main", "name11": "CHITAHI / 19340120614"}, {"code": "106", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "NARAYANI DEWASI", "charge": "Main", "name11": "KAMUKHAP / 19340120615"}, {"code": "121", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "MANJU BESRA", "charge": "Main", "name11": "LITIYADI / 19340120616"}, {"code": "107", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "PURNIMA KARMAKAR", "charge": "Main", "name11": "SREERAMPUR HARIJON / 19340120617"}, {"code": "120", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SUMANA MAHATO", "charge": "Main", "name11": "JAHAJPUR NAMOPARA / 19340120618"}, {"code": "152", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "PRATIMA BAURI", "charge": "Main", "name11": "MUKUNDAPUR NAMOPARA / 19340120619"}, {"code": "153", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SONALI CHATTARAJ", "charge": "Main", "name11": "MUKUNDAPUR BAURIPARA / 19340120620"}, {"code": "154", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "PRATIVA MAHATO", "charge": "Main", "name11": "DUMURDI / 19340120621"}, {"code": "155", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYA MAHATO", "charge": "Main", "name11": "BANDHDIH GHAGRI / 19340120622"}, {"code": "156", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SAHACHARI MAHATO", "charge": "Main", "name11": "MIRDI / 19340120623"}, {"code": "157", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "NAMITA MAHATO", "charge": "Main", "name11": "BANDHDIH SRIRAMPUR / 19340120624"}, {"code": "158", "gp": "GP:  MUKUNDAPUR                    Sector:  MUKUNDAPUR (06)", "aww": "SANDHYA RANI MAHATO", "charge": "Addl.", "name11": "KHAERTANR / 19340120625"}, {"code": "57", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "KANIKA MAHATO", "charge": "Main", "name11": "SHIMULTANR / 19340120701"}, {"code": "58", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "PIPRATANR / 19340120702"}, {"code": "59", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "TANASI / 19340120703"}, {"code": "60", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "PARBATI MAHATO", "charge": "Main", "name11": "UPARKAHAN-1 / 19340120704"}, {"code": "61", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "CHARUBALA MAHATO", "charge": "Main", "name11": "MAHATODIH / 19340120705"}, {"code": "63", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "KALYANI SARDAR", "charge": "Main", "name11": "JHALMAMRA / 19340120706"}, {"code": "64", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SHANTO MAHATO", "charge": "Main", "name11": "KANUDI / 19340120707"}, {"code": "65", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "ARATI MAHATO", "charge": "Main", "name11": "PALANJA-1 / 19340120708"}, {"code": "66", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SABITRI DAS", "charge": "Main", "name11": "NARANPUR / 19340120709"}, {"code": "87", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "ARATI MAHATO", "charge": "Main", "name11": "UPARKAHAN-2 / 19340120710"}, {"code": "88", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "JAMUNA MAHATO", "charge": "Main", "name11": "RANGUNITANR / 19340120711"}, {"code": "109", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "MANJU ROY", "charge": "Main", "name11": "BHELAIDIH / 19340120712"}, {"code": "62", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "PRAMILA MAHATO", "charge": "Main", "name11": "CHAPAITANR / 19340120713"}, {"code": "110", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SUNILA MAHATO", "charge": "Main", "name11": "JABKADI HETKAHAN / 19340120714"}, {"code": "108", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SWAPNA MAHATO", "charge": "Main", "name11": "JARITANR / 19340120715"}, {"code": "159", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "NEPURA MAHATO", "charge": "Main", "name11": "BADHDIH / 19340120716"}, {"code": "160", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "GANDHARI MAHATO", "charge": "Main", "name11": "MANIPUR / 19340120717"}, {"code": "161", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "CHARUBALA MAHATO", "charge": "Addl.", "name11": "KUMARPARA / 19340120718"}, {"code": "162", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "SARATHI RUHIDAS", "charge": "Main", "name11": "GHANUKDIH / 19340120719"}, {"code": "163", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "LATIKA MAHATO", "charge": "Main", "name11": "PALANJA NAMOPARA / 19340120720"}, {"code": "173", "gp": "GP:  UPARKAHAN                    Sector:  UPARKAHAN (07)", "aww": "MAYAMAYEE MAHATO", "charge": "Main", "name11": "UPARKAHAN NAMOPARA / 19340120721"}, {"code": "67", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "AHALYA MAHATO", "charge": "Main", "name11": "KOKIARA / 19340120801"}, {"code": "68", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SHYAMA DEY", "charge": "Main", "name11": "BARAGRAM / 19340120802"}, {"code": "69", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "KABITA MAHATO", "charge": "Main", "name11": "BARTANR / 19340120803"}, {"code": "70", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SULOCHANA MAHATO", "charge": "Main", "name11": "AGHARPUR / 19340120804"}, {"code": "71", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SHYAMA DAS", "charge": "Main", "name11": "RAMAMOTI / 19340120805"}, {"code": "72", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "MUKTARANI GORAIN", "charge": "Main", "name11": "CHAITANDIH / 19340120806"}, {"code": "73", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "PURNIMA MAHATO", "charge": "Main", "name11": "BALIBHASA / 19340120807"}, {"code": "74", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "JAMUNA MAHATO", "charge": "Main", "name11": "KUSUMTIKRI / 19340120808"}, {"code": "75", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "PAPMPA MAHATO", "charge": "Main", "name11": "HARGARA / 19340120809"}, {"code": "89", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "YOSWADA MAHATO", "charge": "Main", "name11": "DURMA / 19340120810"}, {"code": "90", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "TINKU BHATTACHRYA", "charge": "Main", "name11": "KATHALTANR / 19340120811"}, {"code": "91", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "RINKU MAHATO", "charge": "Main", "name11": "BANGORA / 19340120812"}, {"code": "111", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "KALYANI GORAIN", "charge": "Main", "name11": "MANAKCHITA / 19340120813"}, {"code": "122", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "RASANABALA MAHATO", "charge": "Main", "name11": "BHERIYA / 19340120814"}, {"code": "112", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "BINATA BAURI", "charge": "Main", "name11": "SELANI / 19340120815"}, {"code": "164", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "TULSI CHATTERJEE", "charge": "Main", "name11": "BARAGRAM M PARA / 19340120816"}, {"code": "165", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "DIPALI MAHATO", "charge": "Main", "name11": "SHILPHOR / 19340120817"}, {"code": "166", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "MUTUKA MAHATO", "charge": "Main", "name11": "HARGARA U PARA / 19340120818"}, {"code": "167", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "RADHARANI GOSWAMI", "charge": "Main", "name11": "GUNJA / 19340120819"}, {"code": "168", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "REKHA HALDER", "charge": "Main", "name11": "JAHIRADI / 19340120820"}, {"code": "169", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "AMBIKA MAHATO", "charge": "Main", "name11": "PARBADDI BARODIH / 19340120821"}, {"code": "174", "gp": "GP:  BARAGRAM                    Sector:  BARAGRAM (08)", "aww": "SARATHI SARKAR", "charge": "Main", "name11": "SILPHORE KALINDIPARA / 19340120822"}];
 
-    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzg5msj474FSYmhyxYGCtARBUxYRMVEg1nD9d1AZ3WZzrIGEcRp20oIjiCM3kDZWQBu/exec";
-    let MASTER_AWC = [...AWC_DATA];
-    let lastBillPayload = null;
+const DAY_MENU = {
+  1:"M2 মঙ্গল", 2:"M1 বুধ", 3:"M2 বৃহঃ", 4:"M1 শুক্র", 5:"M2 শনি", 6:"রবি",
+  7:"M1 সোম", 8:"M2 মঙ্গল", 9:"M1 বুধ", 10:"M2 বৃহঃ", 11:"M1 শুক্র", 12:"M2 শনি", 13:"রবি",
+  14:"M1 সোম", 15:"M2 মঙ্গল", 16:"M1 বুধ", 17:"M2 বৃহঃ", 18:"M1 শুক্র", 19:"M2 শনি", 20:"রবি",
+  21:"M1 সোম", 22:"M2 মঙ্গল", 23:"M1 বুধ", 24:"M2 বৃহঃ", 25:"M1 শুক্র", 26:"M2 শনি", 27:"রবি",
+  28:"M1 সোম", 29:"M2 মঙ্গল", 30:"M1 বুধ", 31:"M2 বৃহঃ"
+};
 
-    let dailyState = {};
-    let dayMenuState = {};
-    let currentAwc = null;
-    let m1DaysCount = 0;
-    let m2DaysCount = 0;
-    let totalDaysCount = 0;
+// Holidays / Sundays locked in DEC 26 sheet (6, 13, 20, 25, 27)
+const LOCKED_DAYS = new Set([6, 13, 20, 25, 27]);
+const M1_DAYS = [2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 28, 30];
+const M2_DAYS = [1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31];
 
-    function getSelectedMonth() {
-      const el = document.getElementById("billMonth");
-      return (el && el.value) ? el.value : "DECEMBER - 2026";
+function findAwc(code) {
+  const norm = String(code || "").trim().replace(/^0+/, "");
+  return AWC_DATA.find(x => String(x.code).trim() === String(code).trim() || String(x.code).trim().replace(/^0+/, "") === norm);
+}
+
+function onAwcCodeChange() {
+  const code = document.getElementById("awcCode").value.trim();
+  const awc = findAwc(code);
+  if (awc) {
+    document.getElementById("awwName").value = awc.aww;
+    document.getElementById("charge").value = awc.charge;
+  } else {
+    document.getElementById("awwName").value = "";
+    document.getElementById("charge").value = "";
+  }
+  generateVouchers();
+}
+
+function getFuelSlab(total) {
+  if (total < 1) return { text: "0", rate: 0 };
+  if (total <= 30) return { text: "[(18 x 5%) + 32] = 32.90", rate: 32.90 };
+  if (total <= 50) return { text: "[(19 x 5%) + 43] = 43.95", rate: 43.95 };
+  if (total <= 70) return { text: "[(21 x 5%) + 53] = 54.05", rate: 54.05 };
+  return { text: "[(23 x 5%) + 60] = 61.15", rate: 61.15 };
+}
+
+function fmt(n) {
+  return Number(n || 0).toFixed(2);
+}
+
+function generateVouchers() {
+  const code = document.getElementById("awcCode").value.trim();
+  const awc = findAwc(code) || { code: code || "", gp: "GP:                    Sector:", aww: "", charge: "", name11: "" };
+  const month = document.getElementById("billMonth").value;
+  const pw = Number(document.getElementById("pwCount").value) || 0;
+  const lm = Number(document.getElementById("lmCount").value) || 0;
+  const c1 = Number(document.getElementById("c6m3y").value) || 0;
+  const c2 = Number(document.getElementById("c3y6y").value) || 0;
+  const m1Input = Number(document.getElementById("m1Days").value) || 0;
+  const m2Input = Number(document.getElementById("m2Days").value) || 0;
+  const cookDays = m1Input + m2Input;
+  document.getElementById("cookDays").value = cookDays;
+
+  const maa = pw + lm;
+  const child = c1 + c2;
+  const totBen = maa + child;
+
+  // ---------- VOUCHER 1: FUEL (8 columns B..I) ----------
+  let fuelRows = "";
+  let fuelSum = 0;
+  for (let d = 1; d <= 31; d++) {
+    const locked = LOCKED_DAYS.has(d);
+    if (locked) {
+      fuelRows += `<tr class="locked-row">
+        <td>${d}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>0.00</td>
+      </tr>`;
+    } else {
+      const slab = getFuelSlab(totBen);
+      fuelSum += slab.rate;
+      fuelRows += `<tr>
+        <td>${d}</td><td>${pw}</td><td>${lm}</td><td>${c1}</td><td>${c2}</td><td>${totBen}</td><td style="font-size:7.5px;">${slab.text}</td><td>${fmt(slab.rate)}</td>
+      </tr>`;
     }
+  }
+  const fuelRound = Math.round(fuelSum);
 
-    function onMonthChange() {
-      const selectedMonth = getSelectedMonth();
-      if (lastBillPayload) {
-        lastBillPayload.month = selectedMonth;
-      }
-      if (currentAwc && document.getElementById("voucherContainer").innerHTML.trim() !== "") {
-        renderAllVouchers();
-        applyEditMode();
-      }
-    }
+  const v1Html = `
+  <div class="voucher-page">
+    <table class="vtable">
+      <colgroup>
+        <col style="width:7%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:11%;">
+        <col style="width:11%;">
+        <col style="width:11%;">
+        <col style="width:27%;">
+        <col style="width:13%;">
+      </colgroup>
+      <tr><td colspan="8" class="hdr-title">JOYPUR ICDS PROJECT, PURULIA</td></tr>
+      <tr><td colspan="8" class="hdr-sub">FUEL VOUCHER</td></tr>
+      <tr><td colspan="8" class="hdr-bn">অঙ্গনওয়াড়ি কেন্দ্রে ব্যবহৃত জ্বালানি ও মশলা খরচের দৈনন্দিন বিস্তারিত হিসাব</td></tr>
+      <tr><td colspan="8" class="hdr-gp">${awc.gp}</td></tr>
+      <tr>
+        <td colspan="2" class="meta-cell">কেন্দ্র নং: ${awc.code}</td>
+        <td colspan="2" class="meta-cell right">অ: কর্মীর নাম:-</td>
+        <td colspan="3" class="meta-cell">${awc.aww}</td>
+        <td class="meta-cell center">${awc.charge}</td>
+      </tr>
+      <tr>
+        <td colspan="4" class="meta-cell right">অঙ্গনওয়াড়ি কেন্দ্রের নাম &amp; 11 DIGIT CODE :-</td>
+        <td colspan="4" class="meta-cell">${awc.name11}</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="meta-cell">মাস &amp; বছর:-</td>
+        <td colspan="3" class="meta-cell">${month}</td>
+        <td colspan="2" class="meta-cell right">রান্নার দিন সংখ্যা :</td>
+        <td class="meta-cell center">${cookDays}</td>
+      </tr>
+      <tr class="col-hdr">
+        <th>তারিখ</th>
+        <th>গর্ভবতী<br>মহিলা</th>
+        <th>প্রসূতি<br>মা</th>
+        <th>৬ মাস থেকে<br>৩ বছর শিশু</th>
+        <th>৩ বছর থেকে<br>৬ বছর শিশু</th>
+        <th>মোট প্রাপক<br>(মা + শিশু)</th>
+        <th>(জ্বালানি রেট)</th>
+        <th>মোট টাকা</th>
+      </tr>
+      ${fuelRows}
+      <tr class="total-row">
+        <td colspan="7" style="text-align:right;padding-right:6px;">মোট =</td>
+        <td>${fmt(fuelSum)}</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="6" style="text-align:center;">খাওয়ানোর দিন X জ্বালানি রেট =</td>
+        <td style="text-align:right;padding-right:6px;">মোট টাকা =</td>
+        <td>${fuelRound}</td>
+      </tr>
+      <tr><td colspan="8" class="footer-text">Certified that the claim amount of</td></tr>
+      <tr>
+        <td colspan="5" class="footer-text">AWW have been checked &amp; found correct.</td>
+        <td colspan="3" class="footer-text right">(1) বিলটি আমার বানানো এবং এই মাসের বিল</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="footer-text">Passed for Payment of Rs.</td>
+        <td colspan="3" class="footer-text" style="font-weight:bold;">${fuelRound}</td>
+        <td colspan="3" class="footer-text right">(2) বিলটি আগে কখনো দাবি করা হয়নি</td>
+      </tr>
+      <tr class="sig-row">
+        <td colspan="4" style="text-align:left;">Signature of supervisor</td>
+        <td colspan="4" style="text-align:right;">অঙ্গনওয়াড়ি কর্মীর সই</td>
+      </tr>
+      <tr class="rate-note">
+        <td colspan="8"><strong>জ্বালানি রেট = (মোট প্রাপক সংখ্যা অনুযায়ী)</strong> &nbsp; (1 to 30 = [(18 x 5%) + 32] = 32.90) &nbsp; (31 to 50 = [(19 x 5%) + 43] = 43.95)</td>
+      </tr>
+      <tr class="rate-note">
+        <td colspan="8">(51 to 70 = [(21 x 5%) + 53] = 54.05) &nbsp; (71 above = [(23 x 5%) + 60] = 61.15)</td>
+      </tr>
+    </table>
+  </div>`;
 
-    function setSheetStatus(msg, color = "#1565c0") {
-      const el = document.getElementById("sheetStatus");
-      if (el) {
-        el.textContent = msg;
-        el.style.color = color;
-      }
-    }
+  // Helper to build Veg voucher (15 columns exact)
+  function buildVegVoucher(isVeg2) {
+    let rowsHtml = "";
+    let m1 = { maa:0, mEgg:0, mVeg:0, mPot:0, totA:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cChat:0, totB:0, grand:0 };
+    let m2 = { maa:0, mEgg:0, mVeg:0, mPot:0, totA:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cChat:0, totB:0, grand:0 };
 
-    function rebuildAwcDatalist() {
-      const dl = document.getElementById("awcList");
-      if (!dl) return;
-      dl.innerHTML = "";
-      MASTER_AWC.forEach(item => {
-        const opt = document.createElement("option");
-        opt.value = item.code;
-        opt.textContent = item.name11;
-        dl.appendChild(opt);
-      });
-    }
-
-    async function loadAwcFromSheet() {
-      try {
-        setSheetStatus("Google Sheet: Loading AWC...", "#ef6c00");
-        const res = await fetch(SHEET_API_URL, { method: "GET", cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const json = await res.json();
-        if (json && json.ok && Array.isArray(json.data) && json.data.length > 0) {
-          MASTER_AWC = json.data;
-          rebuildAwcDatalist();
-          setSheetStatus("Google Sheet: Connected (" + MASTER_AWC.length + " AWC)", "#2e7d32");
-        } else {
-          setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
-        }
-      } catch (e) {
-        rebuildAwcDatalist();
-        setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
-      }
-    }
-
-    rebuildAwcDatalist();
-    loadAwcFromSheet();
-
-    document.getElementById("awcCode").addEventListener("input", function() {
-      const raw = this.value.trim();
-      const found = MASTER_AWC.find(x => String(x.code) === raw || Number(x.code) === Number(raw));
-      if (found) {
-        currentAwc = found;
-        document.getElementById("gpSector").value = found.gp;
-        document.getElementById("awwName").value = found.aww;
-        document.getElementById("charge").value = found.charge;
-        document.getElementById("awcName11").value = found.name11;
+    for (let d = 1; d <= 31; d++) {
+      const locked = LOCKED_DAYS.has(d);
+      const isM1 = M1_DAYS.includes(d);
+      const menuLabel = DAY_MENU[d] || "";
+      if (locked) {
+        rowsHtml += `<tr class="locked-row">
+          <td>${menuLabel}</td><td>${d}</td>
+          <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+          <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>0.00</td>
+        </tr>`;
       } else {
-        currentAwc = null;
-        document.getElementById("gpSector").value = "";
-        document.getElementById("awwName").value = "";
-        document.getElementById("charge").value = "";
-        document.getElementById("awcName11").value = "";
-      }
-    });
-
-    // White when blank, green when filled
-    document.querySelectorAll(".gl-field").forEach(el => {
-      el.addEventListener("input", function() {
-        if (this.value.trim() !== "") {
-          this.classList.add("input-filled");
+        let mEggR=0, mVegR=0, mPotR=0, cEggR=0, cVegR=0, cPotR=0, cBrkR=0, cChatR=0;
+        if (!isVeg2) {
+          // Veg-1 rates (Maa & Child shaak-sobji = 0, Child chhatu = 0)
+          if (isM1) {
+            mEggR = 6.5; mVegR = 0; mPotR = 0.84;
+            cEggR = 6.5; cVegR = 0; cPotR = 0; cBrkR = 0; cChatR = 0;
+          } else {
+            mEggR = 6.5; mVegR = 0; mPotR = 1.4;
+            cEggR = 0;   cVegR = 0; cPotR = 0.98; cBrkR = 3.25; cChatR = 0;
+          }
         } else {
-          this.classList.remove("input-filled");
+          // Veg-2 rates (Maa & Child shaak-sobji = 0, Child chhatu = 0)
+          if (isM1) {
+            mEggR = 2.0; mVegR = 0; mPotR = 0;
+            cEggR = 2.0; cVegR = 0; cPotR = 0; cBrkR = 0; cChatR = 0;
+          } else {
+            mEggR = 2.0; mVegR = 0; mPotR = 0;
+            cEggR = 0;   cVegR = 0; cPotR = 0.7; cBrkR = 1.0; cChatR = 0;
+          }
         }
-      });
-    });
+        const mEgg = maa * mEggR;
+        const mVeg = 0;
+        const mPot = maa * mPotR;
+        const totA = mEgg + mVeg + mPot;
 
-    function getFuelRate(total) {
-      if (total < 1) return { text: "0", val: 0 };
-      if (total <= 30) return { text: "[(18 x 5%) + 32] = 32.90", val: 32.90 };
-      if (total <= 50) return { text: "[(19 x 5%) + 43] = 43.95", val: 43.95 };
-      if (total <= 70) return { text: "[(21 x 5%) + 53] = 54.05", val: 54.05 };
-      return { text: "[(23 x 5%) + 60] = 61.15", val: 61.15 };
-    }
+        const cEgg = child * cEggR;
+        const cVeg = 0;
+        const cPot = child * cPotR;
+        const cBrk = child * cBrkR;
+        const cChat = 0;
+        const totB = cEgg + cVeg + cPot + cBrk + cChat;
 
-    function generateVouchers() {
-      const err = document.getElementById("errMsg");
-      if (!currentAwc) {
-        err.textContent = "অনুগ্রহ করে সঠিক AWC Code (1-174) সিলেক্ট করুন।";
-        err.style.display = "block";
-        return;
-      }
-      const fields = ["g_pm", "h_lm", "i_6m3", "j_3y6", "k_m1", "l_m2"];
-      for (const id of fields) {
-        if (document.getElementById(id).value.trim() === "") {
-          err.textContent = "সবগুলো ঘর (G থেকে L) পূরণ করুন — ফাঁকা রাখা যাবে না, অন্তত 0 বসান।";
-          err.style.display = "block";
-          return;
-        }
-      }
-      err.style.display = "none";
+        const grand = totA + totB;
 
-      const pm = Number(document.getElementById("g_pm").value);
-      const lm = Number(document.getElementById("h_lm").value);
-      const c6_3 = Number(document.getElementById("i_6m3").value);
-      const c3_6 = Number(document.getElementById("j_3y6").value);
-      const m1Days = Number(document.getElementById("k_m1").value);
-      const m2Days = Number(document.getElementById("l_m2").value);
-      totalDaysCount = m1Days + m2Days;
+        const acc = isM1 ? m1 : m2;
+        acc.maa += maa; acc.mEgg += mEgg; acc.mVeg += mVeg; acc.mPot += mPot; acc.totA += totA;
+        acc.ch += child; acc.cEgg += cEgg; acc.cVeg += cVeg; acc.cPot += cPot; acc.cBrk += cBrk; acc.cChat += cChat; acc.totB += totB; acc.grand += grand;
 
-      // Master Sheet Columns M to AM calculations (exact Excel formulas)
-      const m_m1_pl = m1Days * (pm + lm);
-      const n_m1_ch = m1Days * (c6_3 + c3_6);
-      const o_m2_pl = m2Days * (pm + lm);
-      const p_m2_ch = (c6_3 + c3_6) * m2Days;
-      const s_tot_bens = pm + lm + c6_3 + c3_6;
-      const t_fuel_rate = getFuelRate(s_tot_bens).val;
-      const u_fuel_amt = Math.round(totalDaysCount * t_fuel_rate);
-      const ac_a = (m_m1_pl * 0.84) + (n_m1_ch * 0) + (m_m1_pl * 8.5) + (n_m1_ch * 8.5) + (n_m1_ch * 1.67);
-      const al_b = (o_m2_pl * 0.23) + (p_m2_ch * 0.41) + (o_m2_pl * 1.4) + (p_m2_ch * 1.68) + (o_m2_pl * 8.5) + (p_m2_ch * 4.25);
-      const am_tot = Math.round(ac_a + al_b);
-
-      // Compute exact 3 voucher grand totals matching renderAllVouchers
-      let _fuelSum = 0, _veg1Sum = 0, _veg2Sum = 0;
-      for (let d = 1; d <= 31; d++) {
-        if (LOCKED_DAYS.has(d)) continue;
-        const [menu] = DAY_MENU[d];
-        const maa = pm + lm;
-        const child = c6_3 + c3_6;
-        const isM1 = (menu === "M1");
-        _fuelSum += getFuelRate(maa + child).val;
-        const v1_m = (maa * 6.5) + 0 + (maa * (isM1 ? 0.84 : 1.4));
-        const v1_c = (child * (isM1 ? 6.5 : 0)) + 0 + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + 0;
-        _veg1Sum += (v1_m + v1_c);
-        const v2_m = maa * 2;
-        const v2_c = (child * (isM1 ? 2 : 0)) + 0 + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
-        _veg2Sum += (v2_m + v2_c);
-      }
-      const fuelGrandTotal = Math.round(_fuelSum);
-      const veg1GrandTotal = Math.round(_veg1Sum);
-      const veg2GrandTotal = Math.round(_veg2Sum);
-
-      const sumEl = document.getElementById("masterCalcSummary");
-      sumEl.style.display = "grid";
-      sumEl.innerHTML = `
-        <div class="calc-box">Feeding Days<strong>${totalDaysCount}</strong></div>
-        <div class="calc-box">Fuel Rate<strong>${t_fuel_rate.toFixed(2)}</strong></div>
-        <div class="calc-box">1st Voucher (Fuel Grand Total)<strong>Rs. ${fuelGrandTotal}</strong></div>
-        <div class="calc-box">2nd Voucher (Veg-1 Grand Total)<strong>Rs. ${veg1GrandTotal}</strong></div>
-        <div class="calc-box">3rd Voucher (Veg-2 Grand Total)<strong>Rs. ${veg2GrandTotal}</strong></div>
-      `;
-
-      dailyState = {};
-      for (let d = 1; d <= 31; d++) {
-        if (LOCKED_DAYS.has(d)) {
-          dailyState[d] = { pm: 0, lm: 0, c6_3: 0, c3_6: 0 };
-        } else {
-          dailyState[d] = { pm, lm, c6_3, c3_6 };
-        }
-      }
-
-      lastBillPayload = {
-        month: getSelectedMonth(),
-        code: currentAwc.code,
-        gp: currentAwc.gp,
-        aww: currentAwc.aww,
-        charge: currentAwc.charge,
-        name11: currentAwc.name11,
-        pm,
-        lm,
-        c6_3,
-        c3_6,
-        m1Days,
-        m2Days,
-        totalDays: totalDaysCount,
-        fuelRate: t_fuel_rate,
-        fuelTotal: fuelGrandTotal,
-        veg1Total: veg1GrandTotal,
-        veg2Total: veg2GrandTotal,
-        masterCalcAmt: am_tot,
-        fuelCalcAmt: u_fuel_amt
-      };
-
-      document.getElementById("modeBar").style.display = "flex";
-      renderAllVouchers();
-      applyEditMode();
-      saveCurrentBillToSheet(false);
-    }
-
-    function buildFullBillPayload() {
-      if (!lastBillPayload) return null;
-      const dailyRows = [];
-      let fuelSum = 0, veg1Sum = 0, veg2Sum = 0;
-      for (let d = 1; d <= 31; d++) {
-        const [menu, dayName] = DAY_MENU[d];
-        if (LOCKED_DAYS.has(d)) {
-          dailyRows.push({
-            day: d, menu, dayName, holiday: HOLIDAY_LABELS[d],
-            pm: 0, lm: 0, c6_3: 0, c3_6: 0, total: 0,
-            fuelRate: 0, fuelAmt: 0, veg1Amt: 0, veg2Amt: 0
-          });
-          continue;
-        }
-        const st = dailyState[d] || { pm: 0, lm: 0, c6_3: 0, c3_6: 0 };
-        const maa = st.pm + st.lm;
-        const child = st.c6_3 + st.c3_6;
-        const total = maa + child;
-        const rate = getFuelRate(total).val;
-        const isM1 = (menu === "M1");
-        const v1 = (maa * 6.5) + 0 + (maa * (isM1 ? 0.84 : 1.4))
-                 + (child * (isM1 ? 6.5 : 0)) + 0 + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + 0;
-        const v2 = (maa * 2)
-                 + (child * (isM1 ? 2 : 0)) + 0 + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
-        fuelSum += rate;
-        veg1Sum += v1;
-        veg2Sum += v2;
-        dailyRows.push({
-          day: d, menu, dayName, holiday: "",
-          pm: st.pm, lm: st.lm, c6_3: st.c6_3, c3_6: st.c3_6, total,
-          fuelRate: rate, fuelAmt: Number(rate.toFixed(2)),
-          veg1Amt: Number(v1.toFixed(2)), veg2Amt: Number(v2.toFixed(2))
-        });
-      }
-      return {
-        action: "save_bill",
-        month: getSelectedMonth(),
-        timestamp: new Date().toISOString(),
-        ...lastBillPayload,
-        fuelTotal: Math.round(fuelSum),
-        veg1Total: Math.round(veg1Sum),
-        veg2Total: Math.round(veg2Sum),
-        dailyRows
-      };
-    }
-
-    async function saveCurrentBillToSheet(showAlert = true) {
-      const payload = buildFullBillPayload();
-      if (!payload) {
-        if (showAlert) alert("আগে Submit & Generate 3 Vouchers চাপুন।");
-        return;
-      }
-      try {
-        setSheetStatus("Google Sheet: Saving...", "#ef6c00");
-        // Send as text/plain to avoid CORS preflight with Google Apps Script
-        await fetch(SHEET_API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        setSheetStatus("Google Sheet: Saved & AWC_" + payload.code + " Updated", "#2e7d32");
-        if (showAlert) alert("Google Sheet-এ ডেটা এবং AWC_" + payload.code + " individual sheet সেভের রিকোয়েস্ট পাঠানো হয়েছে।");
-      } catch (e) {
-        setSheetStatus("Google Sheet: Save Failed", "#c62828");
-        if (showAlert) alert("Google Sheet-এ সেভ করা যায়নি: " + e.message);
+        rowsHtml += `<tr>
+          <td>${menuLabel}</td><td>${d}</td>
+          <td>${maa}</td><td>${fmt(mEgg)}</td><td>0.00</td><td>${fmt(mPot)}</td><td><strong>${fmt(totA)}</strong></td>
+          <td>${child}</td><td>${fmt(cEgg)}</td><td>0.00</td><td>${fmt(cPot)}</td><td>${fmt(cBrk)}</td><td>0.00</td><td><strong>${fmt(totB)}</strong></td><td><strong>${fmt(grand)}</strong></td>
+        </tr>`;
       }
     }
 
-    function onDayChange(day, key, val) {
-      const num = Math.max(0, Number(val) || 0);
-      dailyState[day][key] = num;
-      renderAllVouchers();
-      applyEditMode();
-      let fSum = 0, v1Sum = 0, v2Sum = 0;
-      for (let d = 1; d <= 31; d++) {
-        if (LOCKED_DAYS.has(d)) continue;
-        const [menu] = DAY_MENU[d];
-        const st = dailyState[d];
-        const maa = st.pm + st.lm;
-        const child = st.c6_3 + st.c3_6;
-        const isM1 = (menu === "M1");
-        fSum += getFuelRate(maa + child).val;
-        v1Sum += (maa * 6.5) + 0 + (maa * (isM1 ? 0.84 : 1.4))
-               + (child * (isM1 ? 6.5 : 0)) + 0 + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + 0;
-        v2Sum += (maa * 2)
-               + (child * (isM1 ? 2 : 0)) + 0 + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
-      }
-      const sumEl = document.getElementById("masterCalcSummary");
-      if (sumEl && sumEl.style.display !== "none") {
-        const boxes = sumEl.querySelectorAll(".calc-box strong");
-        if (boxes.length >= 5) {
-          boxes[2].textContent = "Rs. " + Math.round(fSum);
-          boxes[3].textContent = "Rs. " + Math.round(v1Sum);
-          boxes[4].textContent = "Rs. " + Math.round(v2Sum);
-        }
-      }
-    }
+    const grandAll = m1.grand + m2.grand;
+    const grandRound = Math.round(grandAll);
 
-    function applyEditMode() {
-      const mode = document.querySelector('input[name="editMode"]:checked')?.value || "same";
-      const inputs = document.querySelectorAll(".fuel-day-input");
-      inputs.forEach(inp => {
-        const day = Number(inp.dataset.day);
-        if (LOCKED_DAYS.has(day)) {
-          inp.disabled = true;
-        } else {
-          inp.disabled = (mode !== "edit");
-        }
-      });
-    }
+    return `
+    <div class="voucher-page">
+      <table class="vtable veg-table">
+        <colgroup>
+          <col style="width:7%;">
+          <col style="width:4%;">
+          <col style="width:5.5%;">
+          <col style="width:7%;">
+          <col style="width:6%;">
+          <col style="width:6.5%;">
+          <col style="width:7.5%;">
+          <col style="width:5.5%;">
+          <col style="width:7%;">
+          <col style="width:6%;">
+          <col style="width:6.5%;">
+          <col style="width:7%;">
+          <col style="width:6%;">
+          <col style="width:8.5%;">
+          <col style="width:10%;">
+        </colgroup>
+        <tr><td colspan="15" class="hdr-title">JOYPUR ICDS PROJECT, PURULIA</td></tr>
+        <tr><td colspan="15" class="hdr-sub">VEGETABLE VOUCHER</td></tr>
+        <tr><td colspan="15" class="hdr-bn">অঙ্গনওয়াড়ি কেন্দ্রে ব্যবহৃত ডিম্ , শাক-সবজি ,আলু ও প্রাতঃরাশ (জলখাবার) খরচের দৈনন্দিন বিস্তারিত হিসাব</td></tr>
+        <tr><td colspan="15" class="hdr-gp">${awc.gp}</td></tr>
+        <tr>
+          <td colspan="3" class="meta-cell">কেন্দ্র নং: ${awc.code}</td>
+          <td colspan="3" class="meta-cell right">অ: কর্মীর নাম:-</td>
+          <td colspan="6" class="meta-cell">${awc.aww}</td>
+          <td colspan="3" class="meta-cell center">${awc.charge}</td>
+        </tr>
+        <tr>
+          <td colspan="7" class="meta-cell right">অঙ্গনওয়াড়ি কেন্দ্রের নাম &amp; 11 DIGIT CODE :-</td>
+          <td colspan="8" class="meta-cell">${awc.name11}</td>
+        </tr>
+        <tr>
+          <td colspan="3" class="meta-cell">মাস &amp; বছর:-</td>
+          <td colspan="6" class="meta-cell">${month}</td>
+          <td colspan="4" class="meta-cell right">রান্নার দিন সংখ্যা :</td>
+          <td colspan="2" class="meta-cell center">${cookDays}</td>
+        </tr>
+        <tr class="col-hdr">
+          <th colspan="2">তারিখ</th>
+          <th>মা<br>(গর্ভবতী<br>ও প্রসূতি)</th>
+          <th>ডিমের<br>খরচ</th>
+          <th>শাক-<br>সবজির খরচ</th>
+          <th>আলুর<br>খরচ</th>
+          <th>মোট টাকা<br>(A)</th>
+          <th>শিশু<br>(৬ মাস থেকে<br>৬ বছর)</th>
+          <th>ডিমের<br>খরচ</th>
+          <th>শাক-<br>সবজির খরচ</th>
+          <th>আলুর<br>খরচ</th>
+          <th>প্রাতঃরাশ<br>খরচ</th>
+          <th>ছাতুর<br>খরচ</th>
+          <th>মোট টাকা<br>(B)</th>
+          <th>সর্বমোট<br>টাকা<br>(A+B)</th>
+        </tr>
+        ${rowsHtml}
+        <tr class="total-row">
+          <td colspan="14" style="text-align:right;padding-right:6px;">মোট =</td>
+          <td>${fmt(grandAll)}</td>
+        </tr>
+        <tr class="total-row">
+          <td>${m1Input}</td><td>M1</td>
+          <td>${m1.maa}</td><td>${fmt(m1.mEgg)}</td><td>0.00</td><td>${fmt(m1.mPot)}</td><td>${fmt(m1.totA)}</td>
+          <td>${m1.ch}</td><td>${fmt(m1.cEgg)}</td><td>0.00</td><td>${fmt(m1.cPot)}</td><td>${fmt(m1.cBrk)}</td><td>0.00</td><td>${fmt(m1.totB)}</td><td>${fmt(m1.grand)}</td>
+        </tr>
+        <tr class="total-row">
+          <td>${m2Input}</td><td>M2</td>
+          <td>${m2.maa}</td><td>${fmt(m2.mEgg)}</td><td>0.00</td><td>${fmt(m2.mPot)}</td><td>${fmt(m2.totA)}</td>
+          <td>${m2.ch}</td><td>${fmt(m2.cEgg)}</td><td>0.00</td><td>${fmt(m2.cPot)}</td><td>${fmt(m2.cBrk)}</td><td>0.00</td><td>${fmt(m2.totB)}</td><td>${fmt(m2.grand)}</td>
+        </tr>
+        <tr>
+          <td colspan="12" class="footer-text">Certified that the claim amount of</td>
+          <td style="font-weight:bold;border:none;text-align:right;">মোট টাকা =</td>
+          <td colspan="2" style="font-weight:bold;font-size:10px;">${grandRound}</td>
+        </tr>
+        <tr><td colspan="15" class="footer-text">AWW have been checked &amp; found correct.</td></tr>
+        <tr>
+          <td colspan="4" class="footer-text">Passed for Payment of Rs.</td>
+          <td colspan="2" class="footer-text" style="font-weight:bold;">${grandRound}</td>
+          <td colspan="9" class="footer-text right">(1) বিলটি আমার বানানো এবং এই মাসের বিল</td>
+        </tr>
+        <tr><td colspan="15" class="footer-text right">(2) বিলটি আগে কখনো দাবি করা হয়নি</td></tr>
+        <tr class="sig-row">
+          <td colspan="7" style="text-align:left;">Signature of supervisor</td>
+          <td colspan="8" style="text-align:right;">অঙ্গনওয়াড়ি কর্মীর সই</td>
+        </tr>
+      </table>
+    </div>`;
+  }
 
-    function renderMeta() {
-      return `
-        <div class="v-header">
-          <h2>JOYPUR ICDS PROJECT, PURULIA</h2>
-          <h3>VOUCHER</h3>
-        </div>
-        <table class="v-meta">
-          <tr><td colspan="4"><strong>${currentAwc.gp}</strong></td></tr>
-          <tr>
-            <td>কেন্দ্র নং: <strong>${currentAwc.code}</strong></td>
-            <td>অ: কর্মীর নাম: <strong>${currentAwc.aww}</strong></td>
-            <td>Charge: <strong>${currentAwc.charge}</strong></td>
-            <td>রান্নার দিন সংখ্যা: <strong>${totalDaysCount}</strong></td>
-          </tr>
-          <tr>
-            <td colspan="2">অঙ্গনওয়াড়ি কেন্দ্রের নাম &amp; 11 DIGIT CODE: <strong>${currentAwc.name11}</strong></td>
-            <td colspan="2">মাস &amp; বছর: <strong>${getSelectedMonth()}</strong></td>
-          </tr>
-        </table>
-      `;
-    }
+  const v2Html = buildVegVoucher(false);
+  const v3Html = buildVegVoucher(true);
+  document.getElementById("voucherContainer").innerHTML = v1Html + v2Html + v3Html;
+}
 
-    function renderAllVouchers() {
-      // Exact Excel VOUCHER sheet Row 41 & Row 42 day mappings (rows 9..39 => days 1..31)
-      // Row 41 (X41 / AM41): days 2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 28, 30
-      const EXCEL_ROW41_DAYS = new Set([2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 28, 30]);
-      // Row 42 (X42 / AM42): days 1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31
-      const EXCEL_ROW42_DAYS = new Set([1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31]);
-
-      let fuelRows = "";
-      let veg1Rows = "";
-      let veg2Rows = "";
-      let fuelSum = 0, veg1Sum = 0, veg2Sum = 0;
-
-      // Accumulators for exact Excel Row 41 (X41/AM41) and Row 42 (X42/AM42)
-      let r41_days_cnt = 0, r42_days_cnt = 0;
-      let v1_r41 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-      let v1_r42 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-      let v2_r41 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-      let v2_r42 = { maa:0, mEgg:0, mVeg:0, mPot:0, mTot:0, ch:0, cEgg:0, cVeg:0, cPot:0, cBrk:0, cSat:0, all:0 };
-
-      for (let d = 1; d <= 31; d++) {
-        const [menu, dayName] = DAY_MENU[d];
-        if (LOCKED_DAYS.has(d)) {
-          const label = HOLIDAY_LABELS[d];
-          fuelRows += `<tr class="sunday-row"><td>${d}</td><td colspan="7">${label}</td></tr>`;
-          veg1Rows += `<tr class="sunday-row"><td>${menu}</td><td>${d}</td><td colspan="12">${label}</td></tr>`;
-          veg2Rows += `<tr class="sunday-row"><td>${menu}</td><td>${d}</td><td colspan="12">${label}</td></tr>`;
-          continue;
-        }
-
-        const st = dailyState[d];
-        const total = st.pm + st.lm + st.c6_3 + st.c3_6;
-        const rate = getFuelRate(total);
-        fuelSum += rate.val;
-
-        fuelRows += `
-          <tr>
-            <td>${d}</td>
-            <td><input class="day-input fuel-day-input" data-day="${d}" type="number" min="0" value="${st.pm}" onchange="onDayChange(${d},'pm',this.value)"></td>
-            <td><input class="day-input fuel-day-input" data-day="${d}" type="number" min="0" value="${st.lm}" onchange="onDayChange(${d},'lm',this.value)"></td>
-            <td><input class="day-input fuel-day-input" data-day="${d}" type="number" min="0" value="${st.c6_3}" onchange="onDayChange(${d},'c6_3',this.value)"></td>
-            <td><input class="day-input fuel-day-input" data-day="${d}" type="number" min="0" value="${st.c3_6}" onchange="onDayChange(${d},'c3_6',this.value)"></td>
-            <td><strong>${total}</strong></td>
-            <td>${rate.text}</td>
-            <td>${rate.val.toFixed(2)}</td>
-          </tr>
-        `;
-
-        const maa = st.pm + st.lm;
-        const child = st.c6_3 + st.c3_6;
-        const isM1 = (menu === "M1");
-
-        // Veg 1 (exact Excel rates from VOUCHER sheet)
-        const v1_mEgg = maa * 6.5;
-        const v1_mVeg = 0;
-        const v1_mPot = maa * (isM1 ? 0.84 : 1.4);
-        const v1_mTot = v1_mEgg + v1_mVeg + v1_mPot;
-        const v1_cEgg = child * (isM1 ? 6.5 : 0);
-        const v1_cVeg = 0;
-        const v1_cPot = child * (isM1 ? 0 : 0.98);
-        const v1_cBrk = child * (isM1 ? 0 : 3.25);
-        const v1_cSat = 0;
-        const v1_cTot = v1_cEgg + v1_cVeg + v1_cPot + v1_cBrk + v1_cSat;
-        const v1_all = v1_mTot + v1_cTot;
-        veg1Sum += v1_all;
-
-        veg1Rows += `
-          <tr>
-            <td>${menu}<br>${dayName}</td><td>${d}</td>
-            <td>${maa}</td><td>${v1_mEgg.toFixed(2)}</td><td>${v1_mVeg.toFixed(2)}</td><td>${v1_mPot.toFixed(2)}</td><td>${v1_mTot.toFixed(2)}</td>
-            <td>${child}</td><td>${v1_cEgg.toFixed(2)}</td><td>${v1_cVeg.toFixed(2)}</td><td>${v1_cPot.toFixed(2)}</td><td>${v1_cBrk.toFixed(2)}</td><td>${v1_cSat.toFixed(2)}</td><td>${v1_all.toFixed(2)}</td>
-          </tr>
-        `;
-
-        // Veg 2 (exact Excel rates from VOUCHER sheet)
-        const v2_mEgg = maa * 2;
-        const v2_mTot = v2_mEgg;
-        const v2_cEgg = child * (isM1 ? 2 : 0);
-        const v2_cVeg = 0;
-        const v2_cPot = child * (isM1 ? 0 : 0.7);
-        const v2_cBrk = child * (isM1 ? 0 : 1);
-        const v2_cTot = v2_cEgg + v2_cVeg + v2_cPot + v2_cBrk;
-        const v2_all = v2_mTot + v2_cTot;
-        veg2Sum += v2_all;
-
-        if (EXCEL_ROW41_DAYS.has(d)) {
-          r41_days_cnt += 1;
-          v1_r41.maa += maa; v1_r41.mEgg += v1_mEgg; v1_r41.mVeg += v1_mVeg; v1_r41.mPot += v1_mPot; v1_r41.mTot += v1_mTot;
-          v1_r41.ch += child; v1_r41.cEgg += v1_cEgg; v1_r41.cVeg += v1_cVeg; v1_r41.cPot += v1_cPot; v1_r41.cBrk += v1_cBrk; v1_r41.cSat += v1_cSat; v1_r41.all += v1_all;
-
-          v2_r41.maa += maa; v2_r41.mEgg += v2_mEgg; v2_r41.mTot += v2_mTot;
-          v2_r41.ch += child; v2_r41.cEgg += v2_cEgg; v2_r41.cVeg += v2_cVeg; v2_r41.cPot += v2_cPot; v2_r41.cBrk += v2_cBrk; v2_r41.all += v2_all;
-        }
-        if (EXCEL_ROW42_DAYS.has(d)) {
-          r42_days_cnt += 1;
-          v1_r42.maa += maa; v1_r42.mEgg += v1_mEgg; v1_r42.mVeg += v1_mVeg; v1_r42.mPot += v1_mPot; v1_r42.mTot += v1_mTot;
-          v1_r42.ch += child; v1_r42.cEgg += v1_cEgg; v1_r42.cVeg += v1_cVeg; v1_r42.cPot += v1_cPot; v1_r42.cBrk += v1_cBrk; v1_r42.cSat += v1_cSat; v1_r42.all += v1_all;
-
-          v2_r42.maa += maa; v2_r42.mEgg += v2_mEgg; v2_r42.mTot += v2_mTot;
-          v2_r42.ch += child; v2_r42.cEgg += v2_cEgg; v2_r42.cVeg += v2_cVeg; v2_r42.cPot += v2_cPot; v2_r42.cBrk += v2_cBrk; v2_r42.all += v2_all;
-        }
-
-        veg2Rows += `
-          <tr>
-            <td>${menu}<br>${dayName}</td><td>${d}</td>
-            <td>${maa}</td><td>${v2_mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_mTot.toFixed(2)}</td>
-            <td>${child}</td><td>${v2_cEgg.toFixed(2)}</td><td>${v2_cVeg.toFixed(2)}</td><td>${v2_cPot.toFixed(2)}</td><td>${v2_cBrk.toFixed(2)}</td><td>0.00</td><td>${v2_all.toFixed(2)}</td>
-          </tr>
-        `;
-      }
-
-      const fuelRound = Math.round(fuelSum);
-      const veg1Round = Math.round(v1_r41.all + v1_r42.all);
-      const veg2Round = Math.round(v2_r41.all + v2_r42.all);
-
-      document.getElementById("voucherContainer").innerHTML = `
-        <div class="voucher-sheet">
-          ${renderMeta()}
-          <p style="text-align:center;font-weight:700;font-size:11.5px;margin:2px 0 5px;">অঙ্গনওয়াড়ি কেন্দ্রে ব্যবহৃত জ্বালানি ও মশলা খরচের দৈনন্দিন বিস্তারিত হিসাব (Voucher 1: Fuel)</p>
-          <table class="v-table">
-            <thead>
-              <tr><th>তারিখ</th><th>গর্ভবতী মহিলা</th><th>প্রসূতি মা</th><th>৬মাস-৩বছর শিশু</th><th>৩-৬ বছর শিশু</th><th>মোট প্রাপক</th><th>জ্বালানি রেট</th><th>মোট টাকা</th></tr>
-            </thead>
-            <tbody>${fuelRows}</tbody>
-            <tfoot>
-              <tr><td colspan="7" style="text-align:right;font-weight:700;">Row 40 Sum (I40) =</td><td><strong>${fuelSum.toFixed(2)}</strong></td></tr>
-              <tr><td colspan="7" style="text-align:right;font-weight:700;">Row 41: মোট টাকা = ROUND(I40,0)</td><td><strong>${fuelRound}</strong></td></tr>
-            </tfoot>
-          </table>
-          <table class="v-footer-grid">
-            <tr>
-              <td class="v-footer-left">
-                Certified that the claim amount of <strong>Rs. ${fuelRound}</strong><br>
-                AWW have been checked &amp; found correct.<br>
-                <strong>Passed for Payment of Rs. ${fuelRound}</strong>
-                <div class="sig-line">Signature of Supervisor</div>
-              </td>
-              <td class="v-footer-right">
-                (1) বিলটি আমার বানানো এবং এই মাসের বিল<br>
-                (2) বিলটি আগে কখনো দাবি করা হয়নি
-                <div class="sig-line">Signature of AWW</div>
-              </td>
-            </tr>
-          </table>
-        </div>
-
-        <div class="voucher-sheet">
-          ${renderMeta()}
-          <p style="text-align:center;font-weight:700;font-size:11.5px;margin:2px 0 5px;">অঙ্গনওয়াড়ি কেন্দ্রে ব্যবহৃত ডিম, শাক-সবজি, আলু ও প্রাতঃরাশ খরচের বিস্তারিত হিসাব (Voucher 2: Veg - 1)</p>
-          <table class="v-table">
-            <thead>
-              <tr><th>দিন</th><th>তারিখ</th><th>মা</th><th>ডিম</th><th>শাক</th><th>আলু</th><th>মোট(A)</th><th>শিশু</th><th>ডিম</th><th>শাক</th><th>আলু</th><th>জলখাবার</th><th>ছাতু</th><th>সর্বমোট</th></tr>
-            </thead>
-            <tbody>${veg1Rows}</tbody>
-            <tfoot>
-              <tr>
-                <td><strong>R41</strong></td><td>${r41_days_cnt}</td>
-                <td>${v1_r41.maa}</td><td>${v1_r41.mEgg.toFixed(2)}</td><td>${v1_r41.mVeg.toFixed(2)}</td><td>${v1_r41.mPot.toFixed(2)}</td><td>${v1_r41.mTot.toFixed(2)}</td>
-                <td>${v1_r41.ch}</td><td>${v1_r41.cEgg.toFixed(2)}</td><td>${v1_r41.cVeg.toFixed(2)}</td><td>${v1_r41.cPot.toFixed(2)}</td><td>${v1_r41.cBrk.toFixed(2)}</td><td>${v1_r41.cSat.toFixed(2)}</td><td><strong>${v1_r41.all.toFixed(2)}</strong></td>
-              </tr>
-              <tr>
-                <td><strong>R42</strong></td><td>${r42_days_cnt}</td>
-                <td>${v1_r42.maa}</td><td>${v1_r42.mEgg.toFixed(2)}</td><td>${v1_r42.mVeg.toFixed(2)}</td><td>${v1_r42.mPot.toFixed(2)}</td><td>${v1_r42.mTot.toFixed(2)}</td>
-                <td>${v1_r42.ch}</td><td>${v1_r42.cEgg.toFixed(2)}</td><td>${v1_r42.cVeg.toFixed(2)}</td><td>${v1_r42.cPot.toFixed(2)}</td><td>${v1_r42.cBrk.toFixed(2)}</td><td>${v1_r42.cSat.toFixed(2)}</td><td><strong>${v1_r42.all.toFixed(2)}</strong></td>
-              </tr>
-              <tr><td colspan="13" style="text-align:right;font-weight:700;">মোট টাকা = ROUND(X41+X42,0)</td><td><strong>${veg1Round}</strong></td></tr>
-            </tfoot>
-          </table>
-          <table class="v-footer-grid">
-            <tr>
-              <td class="v-footer-left">
-                Certified that the claim amount of <strong>Rs. ${veg1Round}</strong><br>
-                AWW have been checked &amp; found correct.<br>
-                <strong>Passed for Payment of Rs. ${veg1Round}</strong>
-                <div class="sig-line">Signature of Supervisor</div>
-              </td>
-              <td class="v-footer-right">
-                (1) বিলটি আমার বানানো এবং এই মাসের বিল<br>
-                (2) বিলটি আগে কখনো দাবি করা হয়নি
-                <div class="sig-line">Signature of AWW</div>
-              </td>
-            </tr>
-          </table>
-        </div>
-
-        <div class="voucher-sheet">
-          ${renderMeta()}
-          <p style="text-align:center;font-weight:700;font-size:11.5px;margin:2px 0 5px;">অঙ্গনওয়াড়ি কেন্দ্রে ব্যবহৃত ডিম, শাক-সবজি, আলু ও প্রাতঃরাশ খরচের বিস্তারিত হিসাব (Voucher 3: Veg - 2)</p>
-          <table class="v-table">
-            <thead>
-              <tr><th>দিন</th><th>তারিখ</th><th>মা</th><th>ডিম</th><th>শাক</th><th>আলু</th><th>মোট(A)</th><th>শিশু</th><th>ডিম</th><th>শাক</th><th>আলু</th><th>জলখাবার</th><th>ছাতু</th><th>সর্বমোট</th></tr>
-            </thead>
-            <tbody>${veg2Rows}</tbody>
-            <tfoot>
-              <tr>
-                <td><strong>R41</strong></td><td>${r41_days_cnt}</td>
-                <td>${v2_r41.maa}</td><td>${v2_r41.mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_r41.mTot.toFixed(2)}</td>
-                <td>${v2_r41.ch}</td><td>${v2_r41.cEgg.toFixed(2)}</td><td>${v2_r41.cVeg.toFixed(2)}</td><td>${v2_r41.cPot.toFixed(2)}</td><td>${v2_r41.cBrk.toFixed(2)}</td><td>0.00</td><td><strong>${v2_r41.all.toFixed(2)}</strong></td>
-              </tr>
-              <tr>
-                <td><strong>R42</strong></td><td>${r42_days_cnt}</td>
-                <td>${v2_r42.maa}</td><td>${v2_r42.mEgg.toFixed(2)}</td><td>0.00</td><td>0.00</td><td>${v2_r42.mTot.toFixed(2)}</td>
-                <td>${v2_r42.ch}</td><td>${v2_r42.cEgg.toFixed(2)}</td><td>${v2_r42.cVeg.toFixed(2)}</td><td>${v2_r42.cPot.toFixed(2)}</td><td>${v2_r42.cBrk.toFixed(2)}</td><td>0.00</td><td><strong>${v2_r42.all.toFixed(2)}</strong></td>
-              </tr>
-              <tr><td colspan="13" style="text-align:right;font-weight:700;">মোট টাকা = ROUND(AM41+AM42,0)</td><td><strong>${veg2Round}</strong></td></tr>
-            </tfoot>
-          </table>
-          <table class="v-footer-grid">
-            <tr>
-              <td class="v-footer-left">
-                Certified that the claim amount of <strong>Rs. ${veg2Round}</strong><br>
-                AWW have been checked &amp; found correct.<br>
-                <strong>Passed for Payment of Rs. ${veg2Round}</strong>
-                <div class="sig-line">Signature of Supervisor</div>
-              </td>
-              <td class="v-footer-right">
-                (1) বিলটি আমার বানানো এবং এই মাসের বিল<br>
-                (2) বিলটি আগে কখনো দাবি করা হয়নি
-                <div class="sig-line">Signature of AWW</div>
-              </td>
-            </tr>
-          </table>
-        </div>
-      `;
-    }
-
-    function downloadPDF() {
-      if (!currentAwc) {
-        alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Submit করুন।");
-        return;
-      }
-      window.print();
-    }
-  </script>
+// Initialize with first AWC
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("awcCode").value = "04";
+  onAwcCodeChange();
+});
+</script>
 </body>
 </html>

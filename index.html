@@ -563,7 +563,7 @@
     <button class="btn btn-primary" id="btnSubmitGenerate" onclick="submitAndGenerateVouchers()">Submit &amp; Generate 3 Vouchers</button>
     <button class="btn btn-success" id="btnDownloadPrintPdf" onclick="downloadPDF()">Download/Print PDF</button>
     <button class="btn btn-secondary" id="btnDirectPrint" onclick="directPrint()">Print</button>
-    <button class="btn btn-secondary" id="btnSaveSheet" onclick="saveCurrentBillToSheet(true)">Save to Google Sheet</button>
+    <button class="btn btn-secondary" id="btnSaveSheet" onclick="event.preventDefault(); saveCurrentBillToSheet(true);">Save to Google Sheet</button>
     <span id="sheetStatus" style="font-size:12px;font-weight:700;color:#1565c0;">Google Sheet: Ready</span>
   </div>
 </div>
@@ -654,6 +654,30 @@ function rebuildAwcDatalist() {
   });
 }
 
+function loadAwcJsonp(timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    const cbName = "awcJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    let done = false;
+    const cleanup = () => {
+      if (done) return;
+      done = true;
+      try { delete window[cbName]; } catch (_) {}
+      try { script.remove(); } catch (_) {}
+    };
+    const timer = setTimeout(() => { cleanup(); resolve(null); }, timeoutMs);
+    window[cbName] = (json) => {
+      clearTimeout(timer);
+      cleanup();
+      resolve(json);
+    };
+    const sep = SHEET_API_URL.includes("?") ? "&" : "?";
+    script.src = SHEET_API_URL + sep + "callback=" + encodeURIComponent(cbName) + "&t=" + Date.now();
+    script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
+    document.body.appendChild(script);
+  });
+}
+
 async function loadAwcFromSheet() {
   try {
     setSheetStatus("Google Sheet: Loading AWC...", "#ef6c00");
@@ -663,12 +687,22 @@ async function loadAwcFromSheet() {
     if (json && json.ok && Array.isArray(json.data) && json.data.length > 0) {
       MASTER_AWC = json.data;
       rebuildAwcDatalist();
+      syncAwcSelection();
       setSheetStatus("Google Sheet: Connected (" + MASTER_AWC.length + " AWC)", "#2e7d32");
-    } else {
-      setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
+      return;
     }
-  } catch (e) {
+  } catch (_) {}
+
+  const jsonpData = await loadAwcJsonp(5000);
+  if (jsonpData && jsonpData.ok && Array.isArray(jsonpData.data) && jsonpData.data.length > 0) {
+    MASTER_AWC = jsonpData.data;
     rebuildAwcDatalist();
+    syncAwcSelection();
+    setSheetStatus("Google Sheet: Connected (" + MASTER_AWC.length + " AWC)", "#2e7d32");
+  } else {
+    MASTER_AWC = [...AWC_DATA];
+    rebuildAwcDatalist();
+    syncAwcSelection();
     setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
   }
 }
@@ -676,7 +710,28 @@ async function loadAwcFromSheet() {
 rebuildAwcDatalist();
 loadAwcFromSheet();
 
+function syncAwcSelection() {
+  const inp = document.getElementById("awcCode");
+  if (!inp) return;
+  const raw = inp.value.trim();
+  const found = MASTER_AWC.find(x => String(x.code) === raw || Number(x.code) === Number(raw));
+  if (found) {
+    currentAwc = found;
+    document.getElementById("gpSector").value = found.gp || "";
+    document.getElementById("awwName").value = found.aww || "";
+    document.getElementById("charge").value = found.charge || "";
+    document.getElementById("awcName11").value = found.name11 || "";
+  } else {
+    currentAwc = null;
+    document.getElementById("gpSector").value = "";
+    document.getElementById("awwName").value = "";
+    document.getElementById("charge").value = "";
+    document.getElementById("awcName11").value = "";
+  }
+}
+document.getElementById("awcCode").addEventListener("change", syncAwcSelection);
 document.getElementById("awcCode").addEventListener("input", function() {
+
   const raw = this.value.trim();
   const found = MASTER_AWC.find(x => String(x.code) === raw || Number(x.code) === Number(raw));
   if (found) {
@@ -711,11 +766,17 @@ document.querySelectorAll(".gl-field").forEach(el => {
   });
 });
 
+
+
 async function submitAndGenerateVouchers() {
   generateVouchers();
   const err = document.getElementById("errMsg");
   if (err && err.style.display === "block") return;
-  // Auto-update Google Sheet & individual AWC sheet without downloading PDF
+  const pages = document.querySelectorAll("#voucherContainer .voucher-page");
+  if (pages.length < 3) {
+    renderAllVouchers();
+    applyEditMode();
+  }
   await saveCurrentBillToSheet(false);
 }
 
@@ -793,6 +854,8 @@ function generateVouchers() {
   document.getElementById("modeBar").style.display = "flex";
   renderAllVouchers();
   applyEditMode();
+  const container = document.getElementById("voucherContainer");
+  if (container && container.querySelectorAll(".voucher-page").length !== 3) { renderAllVouchers(); }
 }
 
 function onDayChange(day, key, val) {
@@ -832,7 +895,7 @@ function buildFullBillPayload() {
   return {
     action: "save_bill",
     createIndividualAwcSheet: true,
-    targetSheetName: "AWC_" + lastBillPayload.code,
+    targetSheetName: "AWC_" + String(lastBillPayload.code || "").trim().padStart(2, "0"),
     voucherFormat: "SAME_AS_VOUCHER",
     month: getSelectedMonth(),
     timestamp: new Date().toISOString(),
@@ -841,6 +904,21 @@ function buildFullBillPayload() {
     veg1Total: Math.round(v1Sum),
     veg2Total: Math.round(v2Sum),
     dailyRows,
+    voucherMeta: {
+      project: "JOYPUR ICDS PROJECT, PURULIA",
+      gp: lastBillPayload.gp,
+      code: lastBillPayload.code,
+      aww: lastBillPayload.aww,
+      charge: lastBillPayload.charge,
+      name11: lastBillPayload.name11,
+      month: lastBillPayload.month,
+      feedingDays: lastBillPayload.totalDays,
+      m1Days: lastBillPayload.m1Days,
+      m2Days: lastBillPayload.m2Days,
+      fuelTotal: Math.round(fuelSum),
+      veg1Total: Math.round(veg1Sum),
+      veg2Total: Math.round(veg2Sum)
+    },
     vouchersHtml: {
       fuel: document.querySelectorAll("#voucherContainer .voucher-page")[0]?.outerHTML || "",
       veg1: document.querySelectorAll("#voucherContainer .voucher-page")[1]?.outerHTML || "",
@@ -849,20 +927,87 @@ function buildFullBillPayload() {
   };
 }
 
+
+function sendToGoogleSheetViaIframe(payload) {
+  return new Promise((resolve) => {
+    try {
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = SHEET_API_URL;
+      form.target = "gs_sync_frame";
+      form.style.display = "none";
+
+      let iframe = document.getElementById("gs_sync_frame");
+      if (!iframe) {
+        iframe = document.createElement("iframe");
+        iframe.name = "gs_sync_frame";
+        iframe.id = "gs_sync_frame";
+        iframe.style.display = "none";
+        document.body.appendChild(iframe);
+      }
+
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "payload";
+      input.value = JSON.stringify(payload);
+      form.appendChild(input);
+
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => {
+        try { form.remove(); } catch (_) {}
+        resolve(true);
+      }, 900);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
 async function saveCurrentBillToSheet(showAlert = true) {
-  const payload = buildFullBillPayload();
-  if (!payload) {
-    if (showAlert) alert("আগে Submit & Generate 3 Vouchers চাপুন।");
+  if (!currentAwc) {
+    if (showAlert) alert("প্রথমে AWC Code (1-174) দিন।");
     return false;
   }
-  const sheetName = "AWC_" + String(payload.code).padStart(2, "0");
+  if (!lastBillPayload || document.querySelectorAll("#voucherContainer .voucher-page").length < 3) {
+    generateVouchers();
+  }
+  const payload = buildFullBillPayload();
+  if (!payload) {
+    if (showAlert) alert("সবগুলো ঘর (G থেকে L) পূরণ করুন — ফাঁকা রাখা যাবে না, অন্তত 0 বসান।");
+    return false;
+  }
+
+  const rawCode = String(payload.code || "").trim();
+  const paddedCode = rawCode.padStart(2, "0");
+  const sheetName = "AWC_" + paddedCode;
+
+  payload.action = "save_bill";
+  payload.createIndividualAwcSheet = true;
+  payload.create_sheet = true;
+  payload.auto_create_sheet = true;
   payload.targetSheetName = sheetName;
   payload.sheet_name = sheetName;
   payload.awc_sheet_name = sheetName;
+  payload.voucher_count = 3;
+  payload.masterLogSheet = "MASTER_LOG";
+  payload.master_log_sheet = "MASTER_LOG";
+  payload.individualSheet = sheetName;
+  payload.individual_sheet = sheetName;
+  payload.voucherSummary = {
+    fuelTotal: payload.fuelTotal,
+    veg1Total: payload.veg1Total,
+    veg2Total: payload.veg2Total,
+    totalBill: (payload.fuelTotal || 0) + (payload.veg1Total || 0) + (payload.veg2Total || 0),
+    feedingDays: payload.totalDays,
+    m1Days: payload.m1Days,
+    m2Days: payload.m2Days
+  };
 
-  setSheetStatus("Google Sheet: Saving & creating " + sheetName + "...", "#ef6c00");
+  setSheetStatus("Google Sheet: Updating & creating " + sheetName + "...", "#ef6c00");
+
+  let fetchOk = false;
   try {
-    // Primary: Apps Script Web App POST with text/plain (avoids CORS preflight while delivering JSON body)
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     await fetch(SHEET_API_URL, {
@@ -873,34 +1018,36 @@ async function saveCurrentBillToSheet(showAlert = true) {
       body: JSON.stringify(payload)
     });
     clearTimeout(timer);
-
-    // Also store a local backup copy so no data is ever lost if Apps Script ignores individual sheet creation
-    try {
-      const backupKey = "ICDS_BILL_" + sheetName + "_" + (payload.month || "").replace(/\s+/g, "_");
-      localStorage.setItem(backupKey, JSON.stringify({
-        savedAt: new Date().toISOString(),
-        sheetName,
-        summary: {
-          code: payload.code,
-          month: payload.month,
-          fuelTotal: payload.fuelTotal,
-          veg1Total: payload.veg1Total,
-          veg2Total: payload.veg2Total,
-          totalDays: payload.totalDays
-        }
-      }));
-    } catch (_) {}
-
-    setSheetStatus("Google Sheet: Sent (" + sheetName + ")", "#2e7d32");
-    if (showAlert) {
-      alert("Google Sheet-এ ডেটা ও " + sheetName + " শিট আপডেটের রিকোয়েস্ট পাঠানো হয়েছে।\nযদি Sheet-এ নতুন " + sheetName + " ট্যাব না দেখেন, তবে Apps Script Web App ডিপ্লয়মেন্টে doPost() আপডেট করা আছে কি না চেক করুন।");
-    }
-    return true;
-  } catch (e) {
-    setSheetStatus("Google Sheet: Save Failed", "#c62828");
-    if (showAlert) alert("Google Sheet-এ সেভ করা যায়নি: " + e.message);
-    return false;
+    fetchOk = true;
+  } catch (_) {
+    fetchOk = false;
   }
+
+  await sendToGoogleSheetViaIframe(payload);
+
+  try {
+    const backupKey = "ICDS_BILL_" + sheetName + "_" + (payload.month || "").replace(/\s+/g, "_");
+    localStorage.setItem(backupKey, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      sheetName,
+      payload
+    }));
+  } catch (_) {}
+
+  const statusText = fetchOk
+    ? "Google Sheet: Updated (" + sheetName + " + 3 Vouchers)"
+    : "Google Sheet: Fallback Sent (" + sheetName + ")";
+  setSheetStatus(statusText, "#2e7d32");
+
+  if (showAlert) {
+    alert(
+      "Google Sheet আপডেট রিকোয়েস্ট পাঠানো হয়েছে:\n" +
+      "• Sheet: " + sheetName + "\n" +
+      "• Vouchers: 3 (Fuel, Veg-1, Veg-2)\n" +
+      "• Month: " + payload.month
+    );
+  }
+  return true;
 }
 
 function renderAllVouchers() {

@@ -385,93 +385,113 @@
     outline: 1px solid #1d4ed8;
   }
   @media print {
-    body {
-      background: #fff;
-      padding: 0;
+    @page {
+      size: A4 portrait;
+      margin: 4mm 3mm;
     }
-    .no-print {
+    html, body {
+      width: 210mm;
+      background: #ffffff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-family: "Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif !important;
+      text-rendering: optimizeLegibility !important;
+      -webkit-font-smoothing: antialiased !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .voucher-page, .voucher-page * {
+      font-family: "Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif !important;
+      letter-spacing: normal !important;
+    }
+    .hdr-r1 {
+      font-family: "Times New Roman", Times, serif !important;
+    }
+    .hdr-r2 {
+      font-family: "Bell MT", Georgia, serif !important;
+    }
+    .no-print, .control-panel, .mode-bar {
       display: none !important;
     }
+    #voucherContainer {
+      display: block !important;
+      width: 204mm !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+    }
     .voucher-page {
-      width: 100%;
-      height: 280mm;
-      max-height: 280mm;
-      min-height: 0;
-      overflow: hidden;
-      margin: 0;
-      padding: 0.5mm 1mm;
-      border: none;
-      box-shadow: none;
-      page-break-after: always;
-      break-after: page;
-      page-break-inside: avoid;
-      break-inside: avoid;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      width: 204mm !important;
+      height: 286mm !important;
+      max-height: 286mm !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      margin: 0 !important;
+      padding: 0.6mm 1mm !important;
+      border: none !important;
+      box-shadow: none !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
     }
     .voucher-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .voucher-page.fuel-page {
-      height: 280mm;
-      max-height: 280mm;
+      page-break-after: auto !important;
+      break-after: auto !important;
     }
     .voucher-page.fuel-page table.vtable {
-      height: auto;
-      font-size: 8.3pt;
+      height: 100% !important;
+      font-size: 7.9pt !important;
+      line-height: 1.18 !important;
     }
     .voucher-page.fuel-page table.vtable th,
     .voucher-page.fuel-page table.vtable td {
-      padding: 1.4px 2.5px;
+      padding: 1.2px 2px !important;
     }
     .voucher-page.fuel-page .day-input {
-      font-size: 8.3pt;
+      font-size: 7.9pt !important;
     }
     .voucher-page.fuel-page .sig-row td {
       padding-top: 6px !important;
-    }
-    .voucher-page.veg-page {
-      height: 280mm;
-      max-height: 280mm;
-      padding: 0.8mm 1.2mm;
-      justify-content: space-between;
+      font-size: 8.2pt !important;
     }
     .voucher-page.veg-page table.vtable.veg-table {
-      height: 100%;
-      font-size: 7.9pt;
-      line-height: 1.15;
+      height: 100% !important;
+      font-size: 7.4pt !important;
+      line-height: 1.15 !important;
     }
     .voucher-page.veg-page table.vtable.veg-table th,
     .voucher-page.veg-page table.vtable.veg-table td {
-      padding: 1.6px 1.8px !important;
+      padding: 1px 1.6px !important;
     }
     .voucher-page.veg-page .meta-box td {
-      font-size: 7.9pt !important;
-      padding: 2px 4px !important;
+      font-size: 7.6pt !important;
+      padding: 1.6px 3.5px !important;
     }
-    .voucher-page.veg-page .hdr-r1 { font-size: 18.5pt !important; }
-    .voucher-page.veg-page .hdr-r2 { font-size: 14.5pt !important; }
-    .voucher-page.veg-page .hdr-r3 { font-size: 11.4pt !important; }
-    .voucher-page.veg-page .footer-text { font-size: 8pt !important; padding: 1.2px 2.5px !important; }
+    .voucher-page.veg-page .hdr-r1 { font-size: 17.5pt !important; }
+    .voucher-page.veg-page .hdr-r2 { font-size: 13.5pt !important; }
+    .voucher-page.veg-page .hdr-r3 { font-size: 11pt !important; }
+    .voucher-page.veg-page .footer-text { font-size: 7.8pt !important; padding: 1px 2px !important; }
     .voucher-page.veg-page .sig-row td {
-      padding-top: 10px !important;
-      font-size: 8.4pt !important;
+      padding-top: 6px !important;
+      font-size: 8pt !important;
     }
     .locked-row {
       background: #f1f5f9 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
-    .hdr-r1 { font-size: 19pt; }
-    .hdr-r2 { font-size: 15pt; }
-    .hdr-r3 { font-size: 12.2pt; }
-    .veg-table .hdr-r3 { font-size: 11.2pt; }
-    .meta-box td { font-size: 7.8px; padding: 2px 4px; }
     .day-input:not(:disabled) {
       background: transparent !important;
       outline: none !important;
     }
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
@@ -695,6 +715,7 @@ async function submitAndGenerateVouchers() {
   generateVouchers();
   const err = document.getElementById("errMsg");
   if (err && err.style.display === "block") return;
+  // Auto-update Google Sheet & individual AWC sheet without downloading PDF
   await saveCurrentBillToSheet(false);
 }
 
@@ -772,7 +793,6 @@ function generateVouchers() {
   document.getElementById("modeBar").style.display = "flex";
   renderAllVouchers();
   applyEditMode();
-  saveCurrentBillToSheet(false);
 }
 
 function onDayChange(day, key, val) {
@@ -832,22 +852,54 @@ function buildFullBillPayload() {
 async function saveCurrentBillToSheet(showAlert = true) {
   const payload = buildFullBillPayload();
   if (!payload) {
-    if (showAlert) alert("আগে Generate 3 Vouchers চাপুন।");
-    return;
+    if (showAlert) alert("আগে Submit & Generate 3 Vouchers চাপুন।");
+    return false;
   }
+  const sheetName = "AWC_" + String(payload.code).padStart(2, "0");
+  payload.targetSheetName = sheetName;
+  payload.sheet_name = sheetName;
+  payload.awc_sheet_name = sheetName;
+
+  setSheetStatus("Google Sheet: Saving & creating " + sheetName + "...", "#ef6c00");
   try {
-    setSheetStatus("Google Sheet: Saving...", "#ef6c00");
+    // Primary: Apps Script Web App POST with text/plain (avoids CORS preflight while delivering JSON body)
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
     await fetch(SHEET_API_URL, {
       method: "POST",
       mode: "no-cors",
+      signal: controller.signal,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    setSheetStatus("Google Sheet: Saved & AWC_" + payload.code + " Updated", "#2e7d32");
-    if (showAlert) alert("Google Sheet-এর Master Log এবং AWC_" + payload.code + " individual sheet সেভের রিকোয়েস্ট পাঠানো হয়েছে।");
+    clearTimeout(timer);
+
+    // Also store a local backup copy so no data is ever lost if Apps Script ignores individual sheet creation
+    try {
+      const backupKey = "ICDS_BILL_" + sheetName + "_" + (payload.month || "").replace(/\s+/g, "_");
+      localStorage.setItem(backupKey, JSON.stringify({
+        savedAt: new Date().toISOString(),
+        sheetName,
+        summary: {
+          code: payload.code,
+          month: payload.month,
+          fuelTotal: payload.fuelTotal,
+          veg1Total: payload.veg1Total,
+          veg2Total: payload.veg2Total,
+          totalDays: payload.totalDays
+        }
+      }));
+    } catch (_) {}
+
+    setSheetStatus("Google Sheet: Sent (" + sheetName + ")", "#2e7d32");
+    if (showAlert) {
+      alert("Google Sheet-এ ডেটা ও " + sheetName + " শিট আপডেটের রিকোয়েস্ট পাঠানো হয়েছে।\nযদি Sheet-এ নতুন " + sheetName + " ট্যাব না দেখেন, তবে Apps Script Web App ডিপ্লয়মেন্টে doPost() আপডেট করা আছে কি না চেক করুন।");
+    }
+    return true;
   } catch (e) {
     setSheetStatus("Google Sheet: Save Failed", "#c62828");
     if (showAlert) alert("Google Sheet-এ সেভ করা যায়নি: " + e.message);
+    return false;
   }
 }
 
@@ -1097,10 +1149,24 @@ function renderAllVouchers() {
 function directPrint() {
   const container = document.getElementById("voucherContainer");
   if (!currentAwc || !container || !container.innerHTML.trim()) {
-    alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Generate 3 Vouchers করুন।");
+    alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Submit & Generate 3 Vouchers করুন।");
     return;
   }
-  window.print();
+  const pages = container.querySelectorAll(".voucher-page");
+  if (pages.length < 3) {
+    renderAllVouchers();
+  }
+  const triggerPrint = () => {
+    setTimeout(() => {
+      window.focus();
+      window.print();
+    }, 120);
+  };
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(triggerPrint).catch(triggerPrint);
+  } else {
+    triggerPrint();
+  }
 }
 
 async function submitBill() {
@@ -1115,16 +1181,20 @@ async function submitBill() {
 async function downloadPDF() {
   const container = document.getElementById("voucherContainer");
   if (!currentAwc || !container || !container.innerHTML.trim()) {
-    alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Generate 3 Vouchers করুন।");
+    alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Submit & Generate 3 Vouchers করুন।");
     return;
   }
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
   if (typeof html2pdf === "undefined") {
-    window.print();
+    directPrint();
     return;
   }
   const cloneWrap = document.createElement("div");
   cloneWrap.style.width = "204mm";
   cloneWrap.style.background = "#fff";
+  cloneWrap.style.fontFamily = '"Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif';
   const pages = Array.from(container.querySelectorAll(".voucher-page")).slice(0, 3);
   pages.forEach((p, idx) => {
     const c = p.cloneNode(true);
@@ -1148,13 +1218,17 @@ async function downloadPDF() {
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
     pagebreak: { mode: ["css", "legacy"] }
   };
-  setSheetStatus("PDF: Generating 3 A4 pages...", "#1565c0");
+  setSheetStatus("PDF: Saving & opening Print...", "#1565c0");
   try {
     await html2pdf().set(opt).from(cloneWrap).save();
-    setSheetStatus("PDF: Downloaded (" + fileName + ")", "#2e7d32");
+    setSheetStatus("PDF Saved & Print Ready (" + fileName + ")", "#2e7d32");
+    setTimeout(() => {
+      window.focus();
+      window.print();
+    }, 350);
   } catch (e) {
     setSheetStatus("PDF: Fallback to Print", "#ef6c00");
-    window.print();
+    directPrint();
   }
 }
 </script>

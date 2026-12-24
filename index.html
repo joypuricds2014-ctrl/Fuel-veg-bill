@@ -324,6 +324,35 @@
           <datalist id="awcList"></datalist>
         </div>
         <div>
+          <label for="billMonth">মাস &amp; বছর (Month Dropdown)</label>
+          <select id="billMonth" class="input-editable" onchange="onMonthChange()">
+            <option value="JANUARY - 2026">JANUARY - 2026</option>
+            <option value="FEBRUARY - 2026">FEBRUARY - 2026</option>
+            <option value="MARCH - 2026">MARCH - 2026</option>
+            <option value="APRIL - 2026">APRIL - 2026</option>
+            <option value="MAY - 2026">MAY - 2026</option>
+            <option value="JUNE - 2026">JUNE - 2026</option>
+            <option value="JULY - 2026">JULY - 2026</option>
+            <option value="AUGUST - 2026">AUGUST - 2026</option>
+            <option value="SEPTEMBER - 2026">SEPTEMBER - 2026</option>
+            <option value="OCTOBER - 2026">OCTOBER - 2026</option>
+            <option value="NOVEMBER - 2026">NOVEMBER - 2026</option>
+            <option value="DECEMBER - 2026" selected>DECEMBER - 2026</option>
+            <option value="JANUARY - 2027">JANUARY - 2027</option>
+            <option value="FEBRUARY - 2027">FEBRUARY - 2027</option>
+            <option value="MARCH - 2027">MARCH - 2027</option>
+            <option value="APRIL - 2027">APRIL - 2027</option>
+            <option value="MAY - 2027">MAY - 2027</option>
+            <option value="JUNE - 2027">JUNE - 2027</option>
+            <option value="JULY - 2027">JULY - 2027</option>
+            <option value="AUGUST - 2027">AUGUST - 2027</option>
+            <option value="SEPTEMBER - 2027">SEPTEMBER - 2027</option>
+            <option value="OCTOBER - 2027">OCTOBER - 2027</option>
+            <option value="NOVEMBER - 2027">NOVEMBER - 2027</option>
+            <option value="DECEMBER - 2027">DECEMBER - 2027</option>
+          </select>
+        </div>
+        <div>
           <label for="gpSector">GP - Sector (Auto-fill / Locked)</label>
           <input type="text" id="gpSector" readonly />
         </div>
@@ -436,6 +465,22 @@
     let m1DaysCount = 0;
     let m2DaysCount = 0;
     let totalDaysCount = 0;
+
+    function getSelectedMonth() {
+      const el = document.getElementById("billMonth");
+      return (el && el.value) ? el.value : "DECEMBER - 2026";
+    }
+
+    function onMonthChange() {
+      const selectedMonth = getSelectedMonth();
+      if (lastBillPayload) {
+        lastBillPayload.month = selectedMonth;
+      }
+      if (currentAwc && document.getElementById("voucherContainer").innerHTML.trim() !== "") {
+        renderAllVouchers();
+        applyEditMode();
+      }
+    }
 
     function setSheetStatus(msg, color = "#1565c0") {
       const el = document.getElementById("sheetStatus");
@@ -593,6 +638,7 @@
       }
 
       lastBillPayload = {
+        month: getSelectedMonth(),
         code: currentAwc.code,
         gp: currentAwc.gp,
         aww: currentAwc.aww,
@@ -655,7 +701,7 @@
       }
       return {
         action: "save_bill",
-        month: "DECEMBER - 2026",
+        month: getSelectedMonth(),
         timestamp: new Date().toISOString(),
         ...lastBillPayload,
         fuelTotal: Math.round(fuelSum),
@@ -747,7 +793,7 @@
           </tr>
           <tr>
             <td colspan="2">অঙ্গনওয়াড়ি কেন্দ্রের নাম &amp; 11 DIGIT CODE: <strong>${currentAwc.name11}</strong></td>
-            <td colspan="2">মাস &amp; বছর: <strong>DECEMBER - 2026</strong></td>
+            <td colspan="2">মাস &amp; বছর: <strong>${getSelectedMonth()}</strong></td>
           </tr>
         </table>
       `;

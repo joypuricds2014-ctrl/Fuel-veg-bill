@@ -607,11 +607,11 @@
         const child = c6_3 + c3_6;
         const isM1 = (menu === "M1");
         _fuelSum += getFuelRate(maa + child).val;
-        const v1_m = (maa * 6.5) + (maa * (isM1 ? 0 : 0.23)) + (maa * (isM1 ? 0.84 : 1.4));
-        const v1_c = (child * (isM1 ? 6.5 : 0)) + (child * (isM1 ? 0 : 0.11)) + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + (child * (isM1 ? 1.67 : 0));
+        const v1_m = (maa * 6.5) + 0 + (maa * (isM1 ? 0.84 : 1.4));
+        const v1_c = (child * (isM1 ? 6.5 : 0)) + 0 + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + 0;
         _veg1Sum += (v1_m + v1_c);
         const v2_m = maa * 2;
-        const v2_c = (child * (isM1 ? 2 : 0)) + (child * (isM1 ? 0 : 0.3)) + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
+        const v2_c = (child * (isM1 ? 2 : 0)) + 0 + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
         _veg2Sum += (v2_m + v2_c);
       }
       const fuelGrandTotal = Math.round(_fuelSum);
@@ -685,10 +685,10 @@
         const total = maa + child;
         const rate = getFuelRate(total).val;
         const isM1 = (menu === "M1");
-        const v1 = (maa * 6.5) + (maa * (isM1 ? 0 : 0.23)) + (maa * (isM1 ? 0.84 : 1.4))
-                 + (child * (isM1 ? 6.5 : 0)) + (child * (isM1 ? 0 : 0.11)) + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + (child * (isM1 ? 1.67 : 0));
+        const v1 = (maa * 6.5) + 0 + (maa * (isM1 ? 0.84 : 1.4))
+                 + (child * (isM1 ? 6.5 : 0)) + 0 + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + 0;
         const v2 = (maa * 2)
-                 + (child * (isM1 ? 2 : 0)) + (child * (isM1 ? 0 : 0.3)) + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
+                 + (child * (isM1 ? 2 : 0)) + 0 + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
         fuelSum += rate;
         veg1Sum += v1;
         veg2Sum += v2;
@@ -748,10 +748,10 @@
         const child = st.c6_3 + st.c3_6;
         const isM1 = (menu === "M1");
         fSum += getFuelRate(maa + child).val;
-        v1Sum += (maa * 6.5) + (maa * (isM1 ? 0 : 0.23)) + (maa * (isM1 ? 0.84 : 1.4))
-               + (child * (isM1 ? 6.5 : 0)) + (child * (isM1 ? 0 : 0.11)) + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + (child * (isM1 ? 1.67 : 0));
+        v1Sum += (maa * 6.5) + 0 + (maa * (isM1 ? 0.84 : 1.4))
+               + (child * (isM1 ? 6.5 : 0)) + 0 + (child * (isM1 ? 0 : 0.98)) + (child * (isM1 ? 0 : 3.25)) + 0;
         v2Sum += (maa * 2)
-               + (child * (isM1 ? 2 : 0)) + (child * (isM1 ? 0 : 0.3)) + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
+               + (child * (isM1 ? 2 : 0)) + 0 + (child * (isM1 ? 0 : 0.7)) + (child * (isM1 ? 0 : 1));
       }
       const sumEl = document.getElementById("masterCalcSummary");
       if (sumEl && sumEl.style.display !== "none") {
@@ -852,14 +852,14 @@
 
         // Veg 1 (exact Excel rates from VOUCHER sheet)
         const v1_mEgg = maa * 6.5;
-        const v1_mVeg = maa * (isM1 ? 0 : 0.23);
+        const v1_mVeg = 0;
         const v1_mPot = maa * (isM1 ? 0.84 : 1.4);
         const v1_mTot = v1_mEgg + v1_mVeg + v1_mPot;
         const v1_cEgg = child * (isM1 ? 6.5 : 0);
-        const v1_cVeg = child * (isM1 ? 0 : 0.11);
+        const v1_cVeg = 0;
         const v1_cPot = child * (isM1 ? 0 : 0.98);
         const v1_cBrk = child * (isM1 ? 0 : 3.25);
-        const v1_cSat = child * (isM1 ? 1.67 : 0);
+        const v1_cSat = 0;
         const v1_cTot = v1_cEgg + v1_cVeg + v1_cPot + v1_cBrk + v1_cSat;
         const v1_all = v1_mTot + v1_cTot;
         veg1Sum += v1_all;
@@ -876,7 +876,7 @@
         const v2_mEgg = maa * 2;
         const v2_mTot = v2_mEgg;
         const v2_cEgg = child * (isM1 ? 2 : 0);
-        const v2_cVeg = child * (isM1 ? 0 : 0.3);
+        const v2_cVeg = 0;
         const v2_cPot = child * (isM1 ? 0 : 0.7);
         const v2_cBrk = child * (isM1 ? 0 : 1);
         const v2_cTot = v2_cEgg + v2_cVeg + v2_cPot + v2_cBrk;

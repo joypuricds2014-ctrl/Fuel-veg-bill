@@ -750,16 +750,25 @@ document.querySelectorAll(".gl-field").forEach(el => {
 
 async function submitAndGenerateVouchers() {
   const genBtn = document.getElementById("btnSubmitGenerate");
-  if (genBtn) genBtn.classList.remove("is-generated");
-
   generateVouchers();
   const err = document.getElementById("errMsg");
-  if (err && err.style.display === "block") return;
+  if (err && err.style.display === "block") {
+    if (genBtn) genBtn.classList.remove("is-generated");
+    return;
+  }
 
   if (genBtn) genBtn.classList.add("is-generated");
   startSaveButtonBlink();
   setSheetStatus(MASTER_LOG_SHEET + " auto-updating...", "#ef6c00");
-  await saveCurrentBillToSheet(false, true);
+
+  const result = await Promise.race([
+    saveCurrentBillToSheet(false, true),
+    new Promise(resolve => setTimeout(() => resolve("timeout"), 7000))
+  ]);
+
+  if (result === "timeout") {
+    setSheetStatus(MASTER_LOG_SHEET + " sync delayed — click Save to Google Sheet", "#c62828");
+  }
 }
 
 function generateVouchers() {
@@ -899,7 +908,20 @@ async function saveCurrentBillToSheet(showAlert = true, isAutoLogSync = false) {
   if (!payload) return false;
   payload.action = isAutoLogSync ? "log_only" : "save_bill_and_vouchers";
 
-  setSheetStatus("Google Sheet: Saving " + payload.targetSheetName + "...", "#ef6c00");
+  const btn = document.getElementById("btnSaveSheet");
+  if (!isAutoLogSync && btn) {
+    btn.classList.remove("btn-blink-white", "btn-save-orange", "btn-save-purple");
+    saveTogglePurple = !saveTogglePurple;
+    btn.classList.add(saveTogglePurple ? "btn-save-purple" : "btn-save-orange");
+    btn.style.setProperty("background", saveTogglePurple ? "#7b1fa2" : "#ef6c00", "important");
+    btn.style.setProperty("color", "#ffffff", "important");
+    btn.style.setProperty("border-color", saveTogglePurple ? "#4a148c" : "#e65100", "important");
+  }
+
+  const statusTarget = isAutoLogSync ? MASTER_LOG_SHEET : payload.targetSheetName;
+  setSheetStatus("Google Sheet: Saving " + statusTarget + "...", "#ef6c00");
+
+  let sent = false;
   try {
     await fetch(SHEET_API_URL, {
       method: "POST",
@@ -907,17 +929,52 @@ async function saveCurrentBillToSheet(showAlert = true, isAutoLogSync = false) {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    setSheetStatus("Google Sheet: Saved (" + payload.targetSheetName + ")", "#2e7d32");
-    if (showAlert) {
-      toggleSaveButtonColorAfterClick();
-      alert("google sheet voucher create hoyeche ,data save hoyeche");
-    }
-    return true;
-  } catch (e) {
-    setSheetStatus("Google Sheet: Save Failed", "#c62828");
-    if (showAlert) alert("Save error: " + e.message);
-    return false;
+    sent = true;
+  } catch (_) {
+    sent = false;
   }
+
+  if (!sent) {
+    try {
+      let iframe = document.getElementById("gs_hidden_frame");
+      if (!iframe) {
+        iframe = document.createElement("iframe");
+        iframe.id = "gs_hidden_frame";
+        iframe.name = "gs_hidden_frame";
+        iframe.style.display = "none";
+        document.body.appendChild(iframe);
+      }
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = SHEET_API_URL;
+      form.target = "gs_hidden_frame";
+      form.style.display = "none";
+      const inp = document.createElement("input");
+      inp.type = "hidden";
+      inp.name = "payload";
+      inp.value = JSON.stringify(payload);
+      form.appendChild(inp);
+      document.body.appendChild(form);
+      form.submit();
+      form.remove();
+      sent = true;
+    } catch (e2) {
+      setSheetStatus("Google Sheet: Save Failed (" + e2.message + ")", "#c62828");
+      if (showAlert) alert("Save error: " + e2.message);
+      return false;
+    }
+  }
+
+  setSheetStatus(
+    isAutoLogSync
+      ? MASTER_LOG_SHEET + " updated — click Save to Google Sheet"
+      : "Google Sheet: Saved (" + payload.targetSheetName + ")",
+    "#2e7d32"
+  );
+  if (showAlert) {
+    setTimeout(() => alert("google sheet voucher create hoyeche ,data save hoyeche"), 30);
+  }
+  return true;
 }
 
 function renderAllVouchers() {

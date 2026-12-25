@@ -8,7 +8,7 @@
   @page { size: A4 portrait; margin: 0.5in 3mm 0.5in 3mm; }
   * { box-sizing: border-box; }
   body {
-    font-family: Arial, "Sonar Bangla", "Noto Sans Bengali", sans-serif;
+    font-family: "Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif;
     margin: 0; padding: 12px;
     background: #fffde7; color: #000;
   }
@@ -35,7 +35,7 @@
   }
   #awcCode { background: #ffffff; color: #111111; font-weight: 700; }
   #awcCode.awc-selected {
-    background: #2e7d32 !important; color: #ff1744 !important;
+    background: #2e7d32 !important; color: #ffffff !important;
     border-color: #1b5e20 !important; font-weight: 800;
   }
   .field input.auto-sky {
@@ -63,6 +63,7 @@
   #btnDownloadPrintPdf { background: #ffffff; color: #111111; border-color: #2e7d32; }
   #btnDownloadPrintPdf.is-clicked-green { background: #2e7d32 !important; color: #ffffff !important; border-color: #1b5e20 !important; }
   #btnDirectPrint { background: #2e7d32; color: #ffffff; border-color: #1b5e20; }
+  #btnClearData { background: #800000; color: #ffffff; border-color: #5a0000; }
   .status-pill {
     font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 6px;
     background: #e1f5fe; color: #01579b; border: 1px solid #81d4fa;
@@ -131,7 +132,10 @@
   .day-input:not(:disabled) { background: #eef6ff; outline: 1px solid #1d4ed8; }
   @media print {
     @page { size: A4 portrait; margin: 4mm 3mm; }
-    html, body { width: 210mm; background: #ffffff !important; padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { width: 210mm; background: #ffffff !important; padding: 0 !important; margin: 0 !important; font-family: "Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .voucher-page, .voucher-page * { font-family: "Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif !important; }
+    .voucher-page .hdr-r1 { font-family: "Times New Roman", Times, serif !important; }
+    .voucher-page .hdr-r2 { font-family: "Bell MT", Georgia, serif !important; }
     .no-print, .control-panel, .mode-bar { display: none !important; }
     #voucherContainer { display: block !important; width: 204mm !important; margin: 0 auto !important; }
     .voucher-page { display: flex !important; flex-direction: column !important; justify-content: space-between !important; width: 204mm !important; height: 286mm !important; max-height: 286mm !important; overflow: hidden !important; margin: 0 !important; padding: 0.6mm 1mm !important; border: none !important; box-shadow: none !important; page-break-after: always !important; break-after: page !important; page-break-inside: avoid !important; break-inside: avoid !important; }
@@ -195,6 +199,7 @@
 
   <div class="actions-row1">
     <button class="btn" id="btnSubmitGenerate" onclick="submitAndGenerateAndSave()">Submit &amp; Generate 3 Voucher &amp; Save to Google Sheet</button>
+    <button class="btn" id="btnClearData" type="button" onclick="clearGLData()">Clear Data</button>
     <span id="sheetStatus" class="status-pill">Google Sheet: Ready</span>
   </div>
   <div class="actions-row2">
@@ -380,18 +385,44 @@ function renderAllVouchers() {
   document.getElementById("voucherContainer").innerHTML = v1Html + buildVegVoucher(false) + buildVegVoucher(true);
 }
 
-function directPrint() {
+function clearGLData() {
+  document.querySelectorAll(".gl-field").forEach(el => {
+    el.value = "";
+    el.classList.remove("input-filled");
+  });
+  document.getElementById("errMsg").style.display = "none";
+  document.getElementById("masterCalcSummary").style.display = "none";
+  document.getElementById("btnSubmitGenerate").classList.remove("is-clicked-green");
+  const gEl = document.getElementById("g_pm");
+  if (gEl) gEl.focus();
+}
+
+async function ensureBengaliFontsLoaded() {
+  if (document.fonts && document.fonts.ready) {
+    try {
+      await document.fonts.ready;
+      await Promise.all([
+        document.fonts.load('400 14pt "Noto Sans Bengali"'),
+        document.fonts.load('700 14pt "Noto Sans Bengali"')
+      ]);
+    } catch (_) {}
+  }
+}
+
+async function directPrint() {
   const container=document.getElementById("voucherContainer");
   if (!currentAwc || !container || !container.innerHTML.trim()) { alert("প্রথমে Submit & Generate 3 Voucher & Save to Google Sheet করুন।"); return; }
-  setTimeout(() => { window.focus(); window.print(); }, 120);
+  await ensureBengaliFontsLoaded();
+  setTimeout(() => { window.focus(); window.print(); }, 150);
 }
 async function downloadThenPrintPDF() {
   const container=document.getElementById("voucherContainer");
   if (!currentAwc || !container || !container.innerHTML.trim()) { alert("প্রথমে Submit & Generate 3 Voucher & Save to Google Sheet করুন।"); return; }
   document.getElementById("btnDownloadPrintPdf").classList.add("is-clicked-green");
+  await ensureBengaliFontsLoaded();
   if (typeof html2pdf==="undefined") { directPrint(); return; }
   const fileName=`AWC_${currentAwc.code}_3_Vouchers_${billMonth.value.replace(/\s+/g,"_")}.pdf`;
-  await html2pdf().set({margin:[4,3,4,3],filename:fileName,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(container).save();
+  await html2pdf().set({margin:[4,3,4,3],filename:fileName,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(container).save();
   setTimeout(() => { window.focus(); window.print(); }, 350);
 }
 </script>

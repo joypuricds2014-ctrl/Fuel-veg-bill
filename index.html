@@ -488,6 +488,16 @@
       outline: none !important;
     }
   }
+
+  @keyframes blinkOrange {
+    0%, 100% { background: #ef6c00; color: #fff; box-shadow: 0 0 0 3px rgba(239, 108, 0, 0.45); }
+    50% { background: #ff9800; color: #111; box-shadow: 0 0 0 6px rgba(255, 152, 0, 0.2); }
+  }
+  .btn-blink-orange {
+    animation: blinkOrange 0.8s ease-in-out infinite !important;
+    border: 2px solid #e65100 !important;
+  }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -620,6 +630,21 @@ let totalDaysCount = 0;
 function getSelectedMonth() {
   const el = document.getElementById("billMonth");
   return (el && el.value) ? el.value : "DECEMBER - 2026";
+}
+
+
+function startSaveButtonBlink() {
+  const btn = document.getElementById("btnSaveSheet");
+  if (btn) {
+    btn.classList.add("btn-blink-orange");
+  }
+}
+
+function stopSaveButtonBlink() {
+  const btn = document.getElementById("btnSaveSheet");
+  if (btn) {
+    btn.classList.remove("btn-blink-orange");
+  }
 }
 
 function setSheetStatus(msg, color = "#1565c0") {
@@ -777,7 +802,9 @@ async function submitAndGenerateVouchers() {
     renderAllVouchers();
     applyEditMode();
   }
-  await saveCurrentBillToSheet(false);
+  startSaveButtonBlink();
+  setSheetStatus("MASTER_LOG sync & voucher ready — Save to Google Sheet (orange blink)", "#ef6c00");
+  await saveCurrentBillToSheet(false, true);
 }
 
 function generateVouchers() {
@@ -964,7 +991,7 @@ function sendToGoogleSheetViaIframe(payload) {
   });
 }
 
-async function saveCurrentBillToSheet(showAlert = true) {
+async function saveCurrentBillToSheet(showAlert = true, isAutoLogSync = false) {
   if (!currentAwc) {
     if (showAlert) alert("প্রথমে AWC Code (1-174) দিন।");
     return false;
@@ -982,7 +1009,8 @@ async function saveCurrentBillToSheet(showAlert = true) {
   const paddedCode = rawCode.padStart(2, "0");
   const sheetName = "AWC_" + paddedCode;
 
-  payload.action = "save_bill";
+  payload.action = isAutoLogSync ? "log_only" : "save_bill_and_vouchers";
+  payload.saveIndividualVoucherSheet = !isAutoLogSync;
   payload.createIndividualAwcSheet = true;
   payload.create_sheet = true;
   payload.auto_create_sheet = true;
@@ -1040,12 +1068,17 @@ async function saveCurrentBillToSheet(showAlert = true) {
   setSheetStatus(statusText, "#2e7d32");
 
   if (showAlert) {
+    stopSaveButtonBlink();
     alert(
-      "Google Sheet আপডেট রিকোয়েস্ট পাঠানো হয়েছে:\n" +
-      "• Sheet: " + sheetName + "\n" +
+      "ডাটা এবং ভাউচার গুগল শিটে সেভ হয়েছে!\n\n" +
+      "• MASTER_LOG: Updated\n" +
+      "• Individual Sheet: " + sheetName + "\n" +
       "• Vouchers: 3 (Fuel, Veg-1, Veg-2)\n" +
       "• Month: " + payload.month
     );
+  } else if (isAutoLogSync) {
+    startSaveButtonBlink();
+    setSheetStatus("MASTER_LOG updated! Click 'Save to Google Sheet' to save " + sheetName, "#ef6c00");
   }
   return true;
 }

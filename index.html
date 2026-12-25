@@ -119,9 +119,44 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .btn-primary { background: #1565c0; color: #fff; }
+  #btnSubmitGenerate {
+    background: #64748b;
+    color: #ffffff;
+  }
+  #btnSubmitGenerate.is-generated {
+    background: #1565c0;
+    color: #ffffff;
+  }
   .btn-success { background: #2e7d32; color: #fff; }
-  .btn-secondary { background: #455a64; color: #fff; }
+  #btnDirectPrint {
+    background: #ffffff;
+    color: #111111;
+    border: 1.5px solid #455a64;
+  }
+  #btnSaveSheet {
+    background: #ffffff;
+    color: #111111;
+    border: 1.5px solid #455a64;
+  }
+  @keyframes blinkWhite {
+    0%, 100% { background: #ffffff; color: #111111; box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.35); }
+    50% { background: #e3f2fd; color: #0d47a1; box-shadow: 0 0 0 5px rgba(21, 101, 192, 0.15); }
+  }
+  .btn-blink-white {
+    animation: blinkWhite 0.8s ease-in-out infinite !important;
+  }
+  .btn-save-orange {
+    animation: none !important;
+    background: #ef6c00 !important;
+    color: #ffffff !important;
+    border-color: #e65100 !important;
+  }
+  .btn-save-purple {
+    animation: none !important;
+    background: #7b1fa2 !important;
+    color: #ffffff !important;
+    border-color: #4a148c !important;
+  }
   .mode-bar {
     max-width: 1180px;
     margin: 0 auto 14px auto;
@@ -488,16 +523,6 @@
       outline: none !important;
     }
   }
-
-  @keyframes blinkOrange {
-    0%, 100% { background: #ef6c00; color: #fff; box-shadow: 0 0 0 3px rgba(239, 108, 0, 0.45); }
-    50% { background: #ff9800; color: #111; box-shadow: 0 0 0 6px rgba(255, 152, 0, 0.2); }
-  }
-  .btn-blink-orange {
-    animation: blinkOrange 0.8s ease-in-out infinite !important;
-    border: 2px solid #e65100 !important;
-  }
-
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -570,10 +595,10 @@
   <div id="masterCalcSummary" class="calc-summary" style="display:none;"></div>
 
   <div class="actions">
-    <button class="btn btn-primary" id="btnSubmitGenerate" onclick="submitAndGenerateVouchers()">Submit &amp; Generate 3 Vouchers</button>
+    <button class="btn" id="btnSubmitGenerate" onclick="submitAndGenerateVouchers()">Submit &amp; Generate 3 Vouchers</button>
     <button class="btn btn-success" id="btnDownloadPrintPdf" onclick="downloadPDF()">Download/Print PDF</button>
-    <button class="btn btn-secondary" id="btnDirectPrint" onclick="directPrint()">Print</button>
-    <button class="btn btn-secondary" id="btnSaveSheet" onclick="event.preventDefault(); saveCurrentBillToSheet(true);">Save to Google Sheet</button>
+    <button class="btn" id="btnDirectPrint" onclick="directPrint()">Print</button>
+    <button class="btn" id="btnSaveSheet" onclick="event.preventDefault(); saveCurrentBillToSheet(true);">Save to Google Sheet</button>
     <span id="sheetStatus" style="font-size:12px;font-weight:700;color:#1565c0;">Google Sheet: Ready</span>
   </div>
 </div>
@@ -618,33 +643,36 @@ const M1_DAYS = [2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 28, 30];
 const M2_DAYS = [1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31];
 
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwaozfTPzKuRdQmZ4hVDKRPOl17Upb-9n22GhbEXPgjWIRp5ayyUxvhDKWRMkNJKyl5tg/exec";
-    let MASTER_AWC = [...AWC_DATA];
-    let lastBillPayload = null;
+const MASTER_LOG_SHEET = "MASTER_LOG_V2";
+const VOUCHER_SHEET_PREFIX = "VOUCHER_AWC_";
 
+let MASTER_AWC = [...AWC_DATA];
+let lastBillPayload = null;
 let dailyState = {};
 let currentAwc = null;
 let m1DaysCount = 0;
 let m2DaysCount = 0;
 let totalDaysCount = 0;
+let saveTogglePurple = false;
 
 function getSelectedMonth() {
   const el = document.getElementById("billMonth");
   return (el && el.value) ? el.value : "DECEMBER - 2026";
 }
 
-
 function startSaveButtonBlink() {
   const btn = document.getElementById("btnSaveSheet");
-  if (btn) {
-    btn.classList.add("btn-blink-orange");
-  }
+  if (!btn) return;
+  btn.classList.remove("btn-save-orange", "btn-save-purple");
+  btn.classList.add("btn-blink-white");
 }
 
-function stopSaveButtonBlink() {
+function toggleSaveButtonColorAfterClick() {
   const btn = document.getElementById("btnSaveSheet");
-  if (btn) {
-    btn.classList.remove("btn-blink-orange");
-  }
+  if (!btn) return;
+  btn.classList.remove("btn-blink-white", "btn-save-orange", "btn-save-purple");
+  saveTogglePurple = !saveTogglePurple;
+  btn.classList.add(saveTogglePurple ? "btn-save-purple" : "btn-save-orange");
 }
 
 function setSheetStatus(msg, color = "#1565c0") {
@@ -679,62 +707,6 @@ function rebuildAwcDatalist() {
   });
 }
 
-function loadAwcJsonp(timeoutMs = 5000) {
-  return new Promise((resolve) => {
-    const cbName = "awcJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
-    let done = false;
-    const cleanup = () => {
-      if (done) return;
-      done = true;
-      try { delete window[cbName]; } catch (_) {}
-      try { script.remove(); } catch (_) {}
-    };
-    const timer = setTimeout(() => { cleanup(); resolve(null); }, timeoutMs);
-    window[cbName] = (json) => {
-      clearTimeout(timer);
-      cleanup();
-      resolve(json);
-    };
-    const sep = SHEET_API_URL.includes("?") ? "&" : "?";
-    script.src = SHEET_API_URL + sep + "callback=" + encodeURIComponent(cbName) + "&t=" + Date.now();
-    script.onerror = () => { clearTimeout(timer); cleanup(); resolve(null); };
-    document.body.appendChild(script);
-  });
-}
-
-async function loadAwcFromSheet() {
-  try {
-    setSheetStatus("Google Sheet: Loading AWC...", "#ef6c00");
-    const res = await fetch(SHEET_API_URL, { method: "GET", cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const json = await res.json();
-    if (json && json.ok && Array.isArray(json.data) && json.data.length > 0) {
-      MASTER_AWC = json.data;
-      rebuildAwcDatalist();
-      syncAwcSelection();
-      setSheetStatus("Google Sheet: Connected (" + MASTER_AWC.length + " AWC)", "#2e7d32");
-      return;
-    }
-  } catch (_) {}
-
-  const jsonpData = await loadAwcJsonp(5000);
-  if (jsonpData && jsonpData.ok && Array.isArray(jsonpData.data) && jsonpData.data.length > 0) {
-    MASTER_AWC = jsonpData.data;
-    rebuildAwcDatalist();
-    syncAwcSelection();
-    setSheetStatus("Google Sheet: Connected (" + MASTER_AWC.length + " AWC)", "#2e7d32");
-  } else {
-    MASTER_AWC = [...AWC_DATA];
-    rebuildAwcDatalist();
-    syncAwcSelection();
-    setSheetStatus("Google Sheet: Local AWC Active (" + MASTER_AWC.length + ")", "#455a64");
-  }
-}
-
-rebuildAwcDatalist();
-loadAwcFromSheet();
-
 function syncAwcSelection() {
   const inp = document.getElementById("awcCode");
   if (!inp) return;
@@ -754,25 +726,10 @@ function syncAwcSelection() {
     document.getElementById("awcName11").value = "";
   }
 }
-document.getElementById("awcCode").addEventListener("change", syncAwcSelection);
-document.getElementById("awcCode").addEventListener("input", function() {
 
-  const raw = this.value.trim();
-  const found = MASTER_AWC.find(x => String(x.code) === raw || Number(x.code) === Number(raw));
-  if (found) {
-    currentAwc = found;
-    document.getElementById("gpSector").value = found.gp;
-    document.getElementById("awwName").value = found.aww;
-    document.getElementById("charge").value = found.charge;
-    document.getElementById("awcName11").value = found.name11;
-  } else {
-    currentAwc = null;
-    document.getElementById("gpSector").value = "";
-    document.getElementById("awwName").value = "";
-    document.getElementById("charge").value = "";
-    document.getElementById("awcName11").value = "";
-  }
-});
+rebuildAwcDatalist();
+document.getElementById("awcCode").addEventListener("change", syncAwcSelection);
+document.getElementById("awcCode").addEventListener("input", syncAwcSelection);
 
 document.querySelectorAll(".gl-field").forEach(el => {
   el.addEventListener("input", function() {
@@ -791,19 +748,17 @@ document.querySelectorAll(".gl-field").forEach(el => {
   });
 });
 
-
-
 async function submitAndGenerateVouchers() {
+  const genBtn = document.getElementById("btnSubmitGenerate");
+  if (genBtn) genBtn.classList.remove("is-generated");
+
   generateVouchers();
   const err = document.getElementById("errMsg");
   if (err && err.style.display === "block") return;
-  const pages = document.querySelectorAll("#voucherContainer .voucher-page");
-  if (pages.length < 3) {
-    renderAllVouchers();
-    applyEditMode();
-  }
+
+  if (genBtn) genBtn.classList.add("is-generated");
   startSaveButtonBlink();
-  setSheetStatus("MASTER_LOG sync & voucher ready — Save to Google Sheet (orange blink)", "#ef6c00");
+  setSheetStatus(MASTER_LOG_SHEET + " auto-updating...", "#ef6c00");
   await saveCurrentBillToSheet(false, true);
 }
 
@@ -881,8 +836,6 @@ function generateVouchers() {
   document.getElementById("modeBar").style.display = "flex";
   renderAllVouchers();
   applyEditMode();
-  const container = document.getElementById("voucherContainer");
-  if (container && container.querySelectorAll(".voucher-page").length !== 3) { renderAllVouchers(); }
 }
 
 function onDayChange(day, key, val) {
@@ -919,76 +872,19 @@ function buildFullBillPayload() {
     fuelSum += rate; veg1Sum += v1; veg2Sum += v2;
     dailyRows.push({ day: d, holiday: "", pm: st.pm, lm: st.lm, c6_3: st.c6_3, c3_6: st.c3_6, total, fuelRate: rate, fuelAmt: Number(rate.toFixed(2)), veg1Amt: Number(v1.toFixed(2)), veg2Amt: Number(v2.toFixed(2)) });
   }
+  const paddedCode = String(lastBillPayload.code || "").trim().padStart(2, "0");
   return {
-    action: "save_bill",
-    createIndividualAwcSheet: true,
-    targetSheetName: "AWC_" + String(lastBillPayload.code || "").trim().padStart(2, "0"),
-    voucherFormat: "SAME_AS_VOUCHER",
+    action: "save_bill_and_vouchers",
+    masterLogSheet: MASTER_LOG_SHEET,
+    targetSheetName: VOUCHER_SHEET_PREFIX + paddedCode,
     month: getSelectedMonth(),
     timestamp: new Date().toISOString(),
     ...lastBillPayload,
     fuelTotal: Math.round(fuelSum),
     veg1Total: Math.round(v1Sum),
     veg2Total: Math.round(v2Sum),
-    dailyRows,
-    voucherMeta: {
-      project: "JOYPUR ICDS PROJECT, PURULIA",
-      gp: lastBillPayload.gp,
-      code: lastBillPayload.code,
-      aww: lastBillPayload.aww,
-      charge: lastBillPayload.charge,
-      name11: lastBillPayload.name11,
-      month: lastBillPayload.month,
-      feedingDays: lastBillPayload.totalDays,
-      m1Days: lastBillPayload.m1Days,
-      m2Days: lastBillPayload.m2Days,
-      fuelTotal: Math.round(fuelSum),
-      veg1Total: Math.round(veg1Sum),
-      veg2Total: Math.round(veg2Sum)
-    },
-    vouchersHtml: {
-      fuel: document.querySelectorAll("#voucherContainer .voucher-page")[0]?.outerHTML || "",
-      veg1: document.querySelectorAll("#voucherContainer .voucher-page")[1]?.outerHTML || "",
-      veg2: document.querySelectorAll("#voucherContainer .voucher-page")[2]?.outerHTML || ""
-    }
+    dailyRows
   };
-}
-
-
-function sendToGoogleSheetViaIframe(payload) {
-  return new Promise((resolve) => {
-    try {
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = SHEET_API_URL;
-      form.target = "gs_sync_frame";
-      form.style.display = "none";
-
-      let iframe = document.getElementById("gs_sync_frame");
-      if (!iframe) {
-        iframe = document.createElement("iframe");
-        iframe.name = "gs_sync_frame";
-        iframe.id = "gs_sync_frame";
-        iframe.style.display = "none";
-        document.body.appendChild(iframe);
-      }
-
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = "payload";
-      input.value = JSON.stringify(payload);
-      form.appendChild(input);
-
-      document.body.appendChild(form);
-      form.submit();
-      setTimeout(() => {
-        try { form.remove(); } catch (_) {}
-        resolve(true);
-      }, 900);
-    } catch (_) {
-      resolve(false);
-    }
-  });
 }
 
 async function saveCurrentBillToSheet(showAlert = true, isAutoLogSync = false) {
@@ -1000,94 +896,34 @@ async function saveCurrentBillToSheet(showAlert = true, isAutoLogSync = false) {
     generateVouchers();
   }
   const payload = buildFullBillPayload();
-  if (!payload) {
-    if (showAlert) alert("সবগুলো ঘর (G থেকে L) পূরণ করুন — ফাঁকা রাখা যাবে না, অন্তত 0 বসান।");
-    return false;
-  }
-
-  const rawCode = String(payload.code || "").trim();
-  const paddedCode = rawCode.padStart(2, "0");
-  const sheetName = "AWC_" + paddedCode;
-
+  if (!payload) return false;
   payload.action = isAutoLogSync ? "log_only" : "save_bill_and_vouchers";
-  payload.saveIndividualVoucherSheet = !isAutoLogSync;
-  payload.createIndividualAwcSheet = true;
-  payload.create_sheet = true;
-  payload.auto_create_sheet = true;
-  payload.targetSheetName = sheetName;
-  payload.sheet_name = sheetName;
-  payload.awc_sheet_name = sheetName;
-  payload.voucher_count = 3;
-  payload.masterLogSheet = "MASTER_LOG";
-  payload.master_log_sheet = "MASTER_LOG";
-  payload.individualSheet = sheetName;
-  payload.individual_sheet = sheetName;
-  payload.voucherSummary = {
-    fuelTotal: payload.fuelTotal,
-    veg1Total: payload.veg1Total,
-    veg2Total: payload.veg2Total,
-    totalBill: (payload.fuelTotal || 0) + (payload.veg1Total || 0) + (payload.veg2Total || 0),
-    feedingDays: payload.totalDays,
-    m1Days: payload.m1Days,
-    m2Days: payload.m2Days
-  };
 
-  setSheetStatus("Google Sheet: Updating & creating " + sheetName + "...", "#ef6c00");
-
-  let fetchOk = false;
+  setSheetStatus("Google Sheet: Saving " + payload.targetSheetName + "...", "#ef6c00");
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
     await fetch(SHEET_API_URL, {
       method: "POST",
       mode: "no-cors",
-      signal: controller.signal,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    clearTimeout(timer);
-    fetchOk = true;
-  } catch (_) {
-    fetchOk = false;
+    setSheetStatus("Google Sheet: Saved (" + payload.targetSheetName + ")", "#2e7d32");
+    if (showAlert) {
+      toggleSaveButtonColorAfterClick();
+      alert("google sheet voucher create hoyeche ,data save hoyeche");
+    }
+    return true;
+  } catch (e) {
+    setSheetStatus("Google Sheet: Save Failed", "#c62828");
+    if (showAlert) alert("Save error: " + e.message);
+    return false;
   }
-
-  await sendToGoogleSheetViaIframe(payload);
-
-  try {
-    const backupKey = "ICDS_BILL_" + sheetName + "_" + (payload.month || "").replace(/\s+/g, "_");
-    localStorage.setItem(backupKey, JSON.stringify({
-      savedAt: new Date().toISOString(),
-      sheetName,
-      payload
-    }));
-  } catch (_) {}
-
-  const statusText = fetchOk
-    ? "Google Sheet: Updated (" + sheetName + " + 3 Vouchers)"
-    : "Google Sheet: Fallback Sent (" + sheetName + ")";
-  setSheetStatus(statusText, "#2e7d32");
-
-  if (showAlert) {
-    stopSaveButtonBlink();
-    alert(
-      "ডাটা এবং ভাউচার গুগল শিটে সেভ হয়েছে!\n\n" +
-      "• MASTER_LOG: Updated\n" +
-      "• Individual Sheet: " + sheetName + "\n" +
-      "• Vouchers: 3 (Fuel, Veg-1, Veg-2)\n" +
-      "• Month: " + payload.month
-    );
-  } else if (isAutoLogSync) {
-    startSaveButtonBlink();
-    setSheetStatus("MASTER_LOG updated! Click 'Save to Google Sheet' to save " + sheetName, "#ef6c00");
-  }
-  return true;
 }
 
 function renderAllVouchers() {
   const awc = currentAwc;
   const month = getSelectedMonth();
 
-  // Voucher 1: FUEL (8 columns B..I, exact Excel B1:I49 mapping)
   let fuelRows = "";
   let fuelSum = 0;
   for (let d = 1; d <= 31; d++) {
@@ -1219,28 +1055,12 @@ function renderAllVouchers() {
     const m1Scale = M1_DAYS.length ? (m1DaysCount / M1_DAYS.length) : 0;
     const m2Scale = M2_DAYS.length ? (m2DaysCount / M2_DAYS.length) : 0;
     const m1Disp = {
-      maa: Math.round(m1.maa * m1Scale),
-      mEgg: m1.mEgg * m1Scale,
-      mPot: m1.mPot * m1Scale,
-      totA: m1.totA * m1Scale,
-      ch: Math.round(m1.ch * m1Scale),
-      cEgg: m1.cEgg * m1Scale,
-      cPot: m1.cPot * m1Scale,
-      cBrk: m1.cBrk * m1Scale,
-      totB: m1.totB * m1Scale,
-      grand: m1.grand * m1Scale
+      maa: Math.round(m1.maa * m1Scale), mEgg: m1.mEgg * m1Scale, mPot: m1.mPot * m1Scale, totA: m1.totA * m1Scale,
+      ch: Math.round(m1.ch * m1Scale), cEgg: m1.cEgg * m1Scale, cPot: m1.cPot * m1Scale, cBrk: m1.cBrk * m1Scale, totB: m1.totB * m1Scale, grand: m1.grand * m1Scale
     };
     const m2Disp = {
-      maa: Math.round(m2.maa * m2Scale),
-      mEgg: m2.mEgg * m2Scale,
-      mPot: m2.mPot * m2Scale,
-      totA: m2.totA * m2Scale,
-      ch: Math.round(m2.ch * m2Scale),
-      cEgg: m2.cEgg * m2Scale,
-      cPot: m2.cPot * m2Scale,
-      cBrk: m2.cBrk * m2Scale,
-      totB: m2.totB * m2Scale,
-      grand: m2.grand * m2Scale
+      maa: Math.round(m2.maa * m2Scale), mEgg: m2.mEgg * m2Scale, mPot: m2.mPot * m2Scale, totA: m2.totA * m2Scale,
+      ch: Math.round(m2.ch * m2Scale), cEgg: m2.cEgg * m2Scale, cPot: m2.cPot * m2Scale, cBrk: m2.cBrk * m2Scale, totB: m2.totB * m2Scale, grand: m2.grand * m2Scale
     };
     const totA_all = m1Disp.totA + m2Disp.totA;
     const totB_all = m1Disp.totB + m2Disp.totB;
@@ -1332,15 +1152,8 @@ function directPrint() {
     alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Submit & Generate 3 Vouchers করুন।");
     return;
   }
-  const pages = container.querySelectorAll(".voucher-page");
-  if (pages.length < 3) {
-    renderAllVouchers();
-  }
   const triggerPrint = () => {
-    setTimeout(() => {
-      window.focus();
-      window.print();
-    }, 120);
+    setTimeout(() => { window.focus(); window.print(); }, 120);
   };
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(triggerPrint).catch(triggerPrint);
@@ -1349,23 +1162,11 @@ function directPrint() {
   }
 }
 
-async function submitBill() {
-  const container = document.getElementById("voucherContainer");
-  if (!currentAwc || !container || !container.innerHTML.trim()) {
-    alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Generate 3 Vouchers করুন।");
-    return;
-  }
-  await saveCurrentBillToSheet(true);
-}
-
 async function downloadPDF() {
   const container = document.getElementById("voucherContainer");
   if (!currentAwc || !container || !container.innerHTML.trim()) {
     alert("প্রথমে AWC Code ও G-L ডেটা দিয়ে Submit & Generate 3 Vouchers করুন।");
     return;
-  }
-  if (document.fonts && document.fonts.ready) {
-    try { await document.fonts.ready; } catch (_) {}
   }
   if (typeof html2pdf === "undefined") {
     directPrint();
@@ -1374,42 +1175,21 @@ async function downloadPDF() {
   const cloneWrap = document.createElement("div");
   cloneWrap.style.width = "204mm";
   cloneWrap.style.background = "#fff";
-  cloneWrap.style.fontFamily = '"Noto Sans Bengali", "Sonar Bangla", Arial, sans-serif';
   const pages = Array.from(container.querySelectorAll(".voucher-page")).slice(0, 3);
   pages.forEach((p, idx) => {
     const c = p.cloneNode(true);
-    c.style.width = "204mm";
-    c.style.height = "284mm";
-    c.style.maxHeight = "284mm";
-    c.style.margin = "0";
-    c.style.padding = "0.6mm 1mm";
-    c.style.border = "none";
-    c.style.boxShadow = "none";
     c.style.pageBreakAfter = idx < pages.length - 1 ? "always" : "auto";
-    c.style.breakAfter = idx < pages.length - 1 ? "page" : "auto";
     cloneWrap.appendChild(c);
   });
   const fileName = `AWC_${currentAwc.code}_3_Vouchers_${getSelectedMonth().replace(/\s+/g, "_")}.pdf`;
-  const opt = {
+  await html2pdf().set({
     margin: [4, 3, 4, 3],
     filename: fileName,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, logging: false },
-    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-    pagebreak: { mode: ["css", "legacy"] }
-  };
-  setSheetStatus("PDF: Saving & opening Print...", "#1565c0");
-  try {
-    await html2pdf().set(opt).from(cloneWrap).save();
-    setSheetStatus("PDF Saved & Print Ready (" + fileName + ")", "#2e7d32");
-    setTimeout(() => {
-      window.focus();
-      window.print();
-    }, 350);
-  } catch (e) {
-    setSheetStatus("PDF: Fallback to Print", "#ef6c00");
-    directPrint();
-  }
+    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+  }).from(cloneWrap).save();
+  setTimeout(() => { window.focus(); window.print(); }, 300);
 }
 </script>
 </body>
